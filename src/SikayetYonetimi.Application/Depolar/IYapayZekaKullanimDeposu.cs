@@ -10,4 +10,8 @@ public interface IYapayZekaKullanimDeposu
     Task<IReadOnlyList<DateTimeOffset>> ZamanlariGetirAsync(Guid kullaniciId, DateTimeOffset sonrasi, CancellationToken iptal);
 
     void Ekle(YapayZekaKullanimi kullanim);
+
+    // Belirtilen andan eski analizleri siler (kotada ve gecerlilikte artik islevi yok; vatandas metni gereksiz
+    // yere saklanmasin). Donus: silinen kayit sayisi.
+    Task<int> EskileriSilAsync(DateTimeOffset oncesi, CancellationToken iptal);
 }

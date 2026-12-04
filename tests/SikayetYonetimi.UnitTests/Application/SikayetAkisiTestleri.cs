@@ -354,6 +354,9 @@ public sealed class SikayetAkisiTestleri
         Assert.IsFalse(_o.Sikayetler.Kayitlar.Any(s => s.Id == cozulen));
         Assert.IsEmpty(_o.Dosyalar.Dosyalar);   // eki de silindi
         Assert.IsTrue(_o.Sikayetler.Kayitlar.Any(s => s.Id == bekleyen));   // acik sikayet silinmez
+
+        Assert.AreEqual(2, await _o.Gonder(new EskiAnalizTemizligiKomutu()));   // 2 gunden eski iki analiz
+        Assert.IsEmpty(_o.Kullanimlar.Kayitlar);
     }
 
     [TestMethod]

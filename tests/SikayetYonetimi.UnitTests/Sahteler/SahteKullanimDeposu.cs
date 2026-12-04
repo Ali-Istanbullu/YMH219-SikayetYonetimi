@@ -13,4 +13,7 @@ public sealed class SahteKullanimDeposu : IYapayZekaKullanimDeposu
         Task.FromResult<IReadOnlyList<DateTimeOffset>>([.. Kayitlar.Where(k => k.KullaniciId == kullaniciId && k.Zaman > sonrasi).Select(k => k.Zaman)]);
 
     public void Ekle(YapayZekaKullanimi kullanim) => Kayitlar.Add(kullanim);
+
+    public Task<int> EskileriSilAsync(DateTimeOffset oncesi, CancellationToken iptal) =>
+        Task.FromResult(Kayitlar.RemoveAll(k => k.Zaman < oncesi));
 }
