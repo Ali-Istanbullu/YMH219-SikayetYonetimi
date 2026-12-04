@@ -1,7 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik, mail, dosya deposu, yapay zeka saglayicilari,
-       arka plan servisleri. Application'daki arayuzleri uygular. -->
+  <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik (ASP.NET Core Identity + JWT), mail (MailKit), dosya deposu,
+       yapay zeka saglayicilari, arka plan servisleri. Application'daki arayuzleri uygular. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SikayetYonetimi.SmokeTests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SikayetYonetimi.Application\SikayetYonetimi.Application.csproj" />
   </ItemGroup>
