@@ -1,8 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Uygulama is akislari (komut/sorgu + handler) ve dis dunyaya acilan arayuzler. Sadece Domain'i bilir. -->
+  <!-- Uygulama is akislari (komut/sorgu + handler, MediatR) ve dis dunyaya acilan arayuzler (depolar, yapay zeka,
+       mail, dosya, saat). Domain'i ve cevap sekilleri icin Contracts'i bilir; veritabanini, web'i BILMEZ. -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SikayetYonetimi.UnitTests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SikayetYonetimi.Domain\SikayetYonetimi.Domain.csproj" />
+    <ProjectReference Include="..\SikayetYonetimi.Contracts\SikayetYonetimi.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

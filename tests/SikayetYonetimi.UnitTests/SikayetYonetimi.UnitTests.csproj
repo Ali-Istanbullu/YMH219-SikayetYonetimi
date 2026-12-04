@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Birim testleri: Domain ve Application. Veritabani/ag yok; zaman sahte saatle verilir. -->
+  <!-- Birim testleri: Domain ve Application. Veritabani/ag yok: depolar, yapay zeka, mail, dosya ve saat elle yazilmis
+       sahte nesnelerle (Sahteler/). Application testleri gercek MediatR hattini (dogrulama dahil) DI ile kurar. -->
   <ItemGroup>
     <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SikayetYonetimi.Domain\SikayetYonetimi.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Application\SikayetYonetimi.Application.csproj" />
   </ItemGroup>
 
 </Project>
