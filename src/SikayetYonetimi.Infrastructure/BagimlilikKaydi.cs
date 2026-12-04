@@ -1,0 +1,112 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SikayetYonetimi.Application.Bildirimler;
+using SikayetYonetimi.Application.Depolar;
+using SikayetYonetimi.Application.Dosyalar;
+using SikayetYonetimi.Application.Kimlik;
+using SikayetYonetimi.Application.Kullanicilar;
+using SikayetYonetimi.Application.Ortak;
+using SikayetYonetimi.Application.YapayZeka;
+using SikayetYonetimi.Infrastructure.ArkaPlan;
+using SikayetYonetimi.Infrastructure.Depolar;
+using SikayetYonetimi.Infrastructure.Dosyalar;
+using SikayetYonetimi.Infrastructure.Kimlik;
+using SikayetYonetimi.Infrastructure.Mail;
+using SikayetYonetimi.Infrastructure.Tohumlama;
+using SikayetYonetimi.Infrastructure.Veritabani;
+using SikayetYonetimi.Infrastructure.YapayZeka;
+using SikayetYonetimi.Infrastructure.Zaman;
+
+namespace SikayetYonetimi.Infrastructure;
+
+// Altyapi katmaninin DI kaydi. API (Program.cs) bunu cagirir; ICanliBildirim (SignalR) ve IKullaniciBaglami (JWT)
+// API katmaninda kaydedilir.
+public static class BagimlilikKaydi
+{
+    public static IServiceCollection AltyapiKatmaniniEkle(this IServiceCollection servisler, IConfiguration ayarlar)
+    {
+        string baglanti = ayarlar.GetConnectionString("Veritabani")
+            ?? throw new InvalidOperationException("ConnectionStrings:Veritabani ayarlanmamis.");
+        servisler.AddDbContext<UygulamaVeritabani>(o => o.UseNpgsql(baglanti));
+        servisler.AddScoped<IIslemBirimi, IslemBirimi>();
+        servisler.AddScoped<ISikayetDeposu, SikayetDeposu>();
+        servisler.AddScoped<IDepartmanDeposu, DepartmanDeposu>();
+        servisler.AddScoped<IYapayZekaKullanimDeposu, YapayZekaKullanimDeposu>();
+
+        servisler.TryAddSingleton(TimeProvider.System);
+        servisler.AddSingleton<ISaat, SistemSaati>();
+
+        KimlikEkle(servisler, ayarlar);
+
+        servisler.AddOptions<SmtpAyarlari>().Bind(ayarlar.GetSection(SmtpAyarlari.Bolum));
+        servisler.AddScoped<IMailServisi, MailServisi>();
+
+        servisler.AddOptions<DosyaAyarlari>().Bind(ayarlar.GetSection(DosyaAyarlari.Bolum));
+        var dosyaAyarlari = ayarlar.GetSection(DosyaAyarlari.Bolum).Get<DosyaAyarlari>() ?? new DosyaAyarlari();
+        servisler.AddDataProtection()
+            .SetApplicationName("SikayetYonetimi")
+            .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(dosyaAyarlari.AnahtarKlasoru, AppContext.BaseDirectory)));
+        servisler.AddSingleton<IDosyaDeposu, YerelDosyaDeposu>();
+
+        YapayZekaEkle(servisler, ayarlar);
+
+        servisler.AddOptions<KurucuAdminAyarlari>().Bind(ayarlar.GetSection(KurucuAdminAyarlari.Bolum));
+        servisler.AddHostedService<OtoCozumZamanAsimiIsi>();
+        servisler.AddHostedService<GunlukTemizlikIsi>();
+        return servisler;
+    }
+
+    private static void KimlikEkle(IServiceCollection servisler, IConfiguration ayarlar)
+    {
+        servisler.AddOptions<JwtAyarlari>().Bind(ayarlar.GetSection(JwtAyarlari.Bolum))
+            .Validate(j => System.Text.Encoding.UTF8.GetByteCount(j.Anahtar) >= 32,
+                "Jwt:Anahtar en az 32 bayt olmali (gelistirmede: dotnet user-secrets set \"Jwt:Anahtar\" \"...\").")
+            .ValidateOnStart();
+        servisler.AddOptions<WebAyarlari>().Bind(ayarlar.GetSection(WebAyarlari.Bolum));
+
+        servisler.AddIdentityCore<Kullanici>(o =>
+            {
+                // Ali karari 04.12: en az 8, buyuk + kucuk + rakam + ozel karakter.
+                o.Password.RequiredLength = 8;
+                o.Password.RequireUppercase = true;
+                o.Password.RequireLowercase = true;
+                o.Password.RequireDigit = true;
+                o.Password.RequireNonAlphanumeric = true;
+                o.Password.RequiredUniqueChars = 1;
+                // Ali karari 04.12: 5 hatali denemede 15 dakika kilit.
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.Lockout.AllowedForNewUsers = true;
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters += "çğıöşüÇĞİÖŞÜ";
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<UygulamaVeritabani>()
+            .AddDefaultTokenProviders()
+            .AddErrorDescriber<TurkceKimlikHatalari>();
+        // E-posta dogrulama / sifre belirleme baglantilari 24 saat gecerli.
+        servisler.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(24));
+
+        servisler.AddSingleton<JwtUretici>();
+        servisler.AddScoped<IKimlikServisi, KimlikServisi>();
+        servisler.AddScoped<IKullaniciBilgisi, KullaniciBilgisi>();
+    }
+
+    private static void YapayZekaEkle(IServiceCollection servisler, IConfiguration ayarlar)
+    {
+        servisler.AddOptions<YapayZekaAyarlari>().Bind(ayarlar.GetSection(YapayZekaAyarlari.Bolum));
+        string saglayici = ayarlar[$"{YapayZekaAyarlari.Bolum}:Saglayici"] ?? "Yok";
+        switch (saglayici)
+        {
+            case "Yok":
+                servisler.AddSingleton<IYapayZekaServisi, KapaliYapayZekaServisi>();
+                break;
+            default:
+                throw new InvalidOperationException($"YapayZeka:Saglayici bilinmiyor: '{saglayici}'. Gecerli degerler: Yok.");
+        }
+    }
+}
