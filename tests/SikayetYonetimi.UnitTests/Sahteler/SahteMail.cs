@@ -16,4 +16,23 @@ public sealed class SahteMail : IMailServisi
         Gonderilenler.Add((eposta, sikayetBasligi, cozumMetni));
         return Task.CompletedTask;
     }
+
+    public Task EpostaDogrulamaGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal) =>
+        Hesap(eposta, "dogrulama", baglanti);
+
+    public Task SifreBelirlemeGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal) =>
+        Hesap(eposta, "sifre-belirleme", baglanti);
+
+    public Task SifreSifirlamaGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal) =>
+        Hesap(eposta, "sifre-sifirlama", baglanti);
+
+    private Task Hesap(string eposta, string tur, string baglanti)
+    {
+        if (Bozuk)
+        {
+            throw new MailGonderilemediHatasi("SMTP yok");
+        }
+        Gonderilenler.Add((eposta, tur, baglanti));
+        return Task.CompletedTask;
+    }
 }

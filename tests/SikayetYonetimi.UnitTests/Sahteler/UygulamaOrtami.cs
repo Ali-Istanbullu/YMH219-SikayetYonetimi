@@ -4,6 +4,7 @@ using SikayetYonetimi.Application;
 using SikayetYonetimi.Application.Bildirimler;
 using SikayetYonetimi.Application.Depolar;
 using SikayetYonetimi.Application.Dosyalar;
+using SikayetYonetimi.Application.Kimlik;
 using SikayetYonetimi.Application.Kullanicilar;
 using SikayetYonetimi.Application.Ortak;
 using SikayetYonetimi.Application.YapayZeka;
@@ -32,6 +33,7 @@ public sealed class UygulamaOrtami : IDisposable
         servisler.AddSingleton<ICanliBildirim>(CanliBildirim);
         servisler.AddSingleton<IDosyaDeposu>(Dosyalar);
         servisler.AddSingleton<IKullaniciBilgisi>(KullaniciBilgisi);
+        servisler.AddSingleton<IKimlikServisi>(new SahteKimlikServisi());
         _servisler = servisler.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 

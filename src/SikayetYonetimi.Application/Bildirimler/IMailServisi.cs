@@ -6,6 +6,13 @@ namespace SikayetYonetimi.Application.Bildirimler;
 public interface IMailServisi
 {
     Task NihaiCozumBildirAsync(string eposta, string sikayetBasligi, string cozumMetni, CancellationToken iptal);
+
+    // Hesap mailleri: baglanti web sitesindeki ilgili sayfaya gider (tek kullanimlik kodla).
+    Task EpostaDogrulamaGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal);
+
+    Task SifreBelirlemeGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal);
+
+    Task SifreSifirlamaGonderAsync(string eposta, string adSoyad, string baglanti, CancellationToken iptal);
 }
 
 public sealed class MailGonderilemediHatasi(string mesaj, Exception? ic = null) : Exception(mesaj, ic);
