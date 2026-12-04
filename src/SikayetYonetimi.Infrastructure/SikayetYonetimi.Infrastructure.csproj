@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik, mail, dosya deposu, yapay zeka saglayicilari,
+       arka plan servisleri. Application'daki arayuzleri uygular. -->
+  <ItemGroup>
+    <ProjectReference Include="..\SikayetYonetimi.Application\SikayetYonetimi.Application.csproj" />
+  </ItemGroup>
+
+</Project>

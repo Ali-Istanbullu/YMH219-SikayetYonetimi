@@ -1,0 +1,15 @@
+<Project>
+
+  <!-- Butun projelerde ortak ayarlar. Masaustu (WinForms) kendi csproj'unda TargetFramework'u net10.0-windows yapar. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Nullable uyarilari hata sayilir: null kaynakli hatalar derlemede yakalansin. -->
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <Authors>Ali İstanbullu</Authors>
+    <Copyright>© 2026 Ali İstanbullu</Copyright>
+  </PropertyGroup>
+
+</Project>

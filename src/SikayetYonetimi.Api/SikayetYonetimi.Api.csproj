@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- RESTful API (/api/v1), SignalR, kimlik dogrulama. Bagimliliklari burada (Program.cs) birbirine baglanir. -->
+  <ItemGroup>
+    <ProjectReference Include="..\SikayetYonetimi.Infrastructure\SikayetYonetimi.Infrastructure.csproj" />
+    <ProjectReference Include="..\SikayetYonetimi.Contracts\SikayetYonetimi.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

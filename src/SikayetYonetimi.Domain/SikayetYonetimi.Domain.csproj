@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cekirdek: varliklar ve is kurallari. Hicbir pakete ve katmana bagimli DEGIL (veritabani, web, yapay zeka bilmez). -->
+
+</Project>

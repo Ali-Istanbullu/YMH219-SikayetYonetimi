@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Birim testleri: Domain ve Application. Veritabani/ag yok; zaman sahte saatle verilir. -->
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Domain\SikayetYonetimi.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

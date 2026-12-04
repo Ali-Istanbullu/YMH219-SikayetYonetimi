@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Merkezi paket yonetimi: butun projelerdeki paket surumleri sadece burada yazilir (projelerde Version yok). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="MSTest" Version="4.0.2" />
+  </ItemGroup>
+
+</Project>

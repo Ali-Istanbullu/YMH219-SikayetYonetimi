@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- API'nin istek/cevap sekilleri (DTO). Sadece veri, is mantigi YOK. API ve masaustu uygulamasi birlikte kullanir;
+       boylece masaustu Application/Domain katmanlarina bagimli olmaz. -->
+
+</Project>

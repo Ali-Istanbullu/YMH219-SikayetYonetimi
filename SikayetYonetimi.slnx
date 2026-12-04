@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SikayetYonetimi.Domain/SikayetYonetimi.Domain.csproj" />
+    <Project Path="src/SikayetYonetimi.Application/SikayetYonetimi.Application.csproj" />
+    <Project Path="src/SikayetYonetimi.Infrastructure/SikayetYonetimi.Infrastructure.csproj" />
+    <Project Path="src/SikayetYonetimi.Contracts/SikayetYonetimi.Contracts.csproj" />
+    <Project Path="src/SikayetYonetimi.Api/SikayetYonetimi.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SikayetYonetimi.UnitTests/SikayetYonetimi.UnitTests.csproj" />
+  </Folder>
+</Solution>
