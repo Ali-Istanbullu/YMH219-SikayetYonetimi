@@ -9,7 +9,7 @@ using SikayetYonetimi.Domain.Sikayetler;
 namespace SikayetYonetimi.Application.Sikayetler;
 
 // Akis: icerik bellege en fazla 5 MB + 1 bayt okunur (fazlasi okunmadan reddedilir) -> dosya imzasindan gercek tur ->
-// once Domain kurallari (acik mi, 3'u gecti mi) -> diske yazilir -> kayit. Kayit basarisiz olursa diske yazilan
+// once Domain kurallari (acik mi, 3'u gecti mi) -> depoya yazilir -> kayit. Kayit basarisiz olursa depoya yazilan
 // dosya silinir (sahipsiz dosya kalmasin).
 internal sealed class EkYukleIsleyici(
     IKullaniciBaglami kullanici,

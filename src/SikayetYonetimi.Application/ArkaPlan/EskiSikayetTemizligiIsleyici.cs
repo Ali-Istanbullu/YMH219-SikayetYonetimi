@@ -7,7 +7,7 @@ using SikayetYonetimi.Domain.Sikayetler;
 
 namespace SikayetYonetimi.Application.ArkaPlan;
 
-// Once kayitlar silinir, sonra diskteki dosyalar. Dosya silinemezse (ornegin elle silinmis) loglanir, devam edilir;
+// Once kayitlar silinir, sonra depodaki dosyalar. Dosya silinemezse (ornegin elle silinmis) loglanir, devam edilir;
 // kayit silinip dosya kalirsa "sahipsiz dosya" olur ama kullanici verisi gorunmez; tersi (dosya silindi, kayit kaldi)
 // kirik ek gosterirdi.
 internal sealed class EskiSikayetTemizligiIsleyici(

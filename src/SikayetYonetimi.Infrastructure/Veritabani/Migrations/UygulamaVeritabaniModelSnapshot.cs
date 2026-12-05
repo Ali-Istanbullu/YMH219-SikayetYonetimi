@@ -389,6 +389,24 @@ namespace SikayetYonetimi.Infrastructure.Veritabani.Migrations
                     b.ToTable("yapay_zeka_kullanimlari", (string)null);
                 });
 
+            modelBuilder.Entity("SikayetYonetimi.Infrastructure.Dosyalar.EkDosyasi", b =>
+                {
+                    b.Property<string>("Anahtar")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<byte[]>("Icerik")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("OlusturmaZamani")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Anahtar");
+
+                    b.ToTable("ek_dosyalari", (string)null);
+                });
+
             modelBuilder.Entity("SikayetYonetimi.Infrastructure.Kimlik.Kullanici", b =>
                 {
                     b.Property<Guid>("Id")
@@ -506,6 +524,28 @@ namespace SikayetYonetimi.Infrastructure.Veritabani.Migrations
                     b.HasIndex("SonKullanma");
 
                     b.ToTable("yenileme_anahtarlari", (string)null);
+                });
+
+            modelBuilder.Entity("SikayetYonetimi.Infrastructure.Veritabani.VeriKorumaAnahtari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Xml")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("veri_koruma_anahtarlari", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

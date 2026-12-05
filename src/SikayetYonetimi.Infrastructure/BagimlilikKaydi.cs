@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,7 +32,8 @@ public static class BagimlilikKaydi
     {
         string baglanti = ayarlar.GetConnectionString("Veritabani")
             ?? throw new InvalidOperationException("ConnectionStrings:Veritabani ayarlanmamis.");
-        servisler.AddDbContext<UygulamaVeritabani>(o => o.UseNpgsql(baglanti));
+        string hazirBaglanti = BaglantiMetni.Hazirla(baglanti);   // Neon'un postgresql:// adresi de kabul
+        servisler.AddDbContext<UygulamaVeritabani>(o => o.UseNpgsql(hazirBaglanti));
         servisler.AddScoped<IIslemBirimi, IslemBirimi>();
         servisler.AddScoped<ISikayetDeposu, SikayetDeposu>();
         servisler.AddScoped<IDepartmanDeposu, DepartmanDeposu>();
@@ -45,12 +47,11 @@ public static class BagimlilikKaydi
         servisler.AddOptions<SmtpAyarlari>().Bind(ayarlar.GetSection(SmtpAyarlari.Bolum));
         servisler.AddScoped<IMailServisi, MailServisi>();
 
-        servisler.AddOptions<DosyaAyarlari>().Bind(ayarlar.GetSection(DosyaAyarlari.Bolum));
-        var dosyaAyarlari = ayarlar.GetSection(DosyaAyarlari.Bolum).Get<DosyaAyarlari>() ?? new DosyaAyarlari();
-        servisler.AddDataProtection()
-            .SetApplicationName("SikayetYonetimi")
-            .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(dosyaAyarlari.AnahtarKlasoru, AppContext.BaseDirectory)));
-        servisler.AddSingleton<IDosyaDeposu, YerelDosyaDeposu>();
+        // Ekler ve Data Protection anahtarlari veritabaninda (sunucu diski kalici degil; Ali karari 05.12).
+        servisler.AddScoped<IDosyaDeposu, VeritabaniDosyaDeposu>();
+        servisler.AddDataProtection().SetApplicationName("SikayetYonetimi");
+        servisler.AddOptions<KeyManagementOptions>()
+            .Configure<IServiceScopeFactory>((o, kapsamlar) => o.XmlRepository = new VeritabaniAnahtarDeposu(kapsamlar));
 
         YapayZekaEkle(servisler, ayarlar);
 

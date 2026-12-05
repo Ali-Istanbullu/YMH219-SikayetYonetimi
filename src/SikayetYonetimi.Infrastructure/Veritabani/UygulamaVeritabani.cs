@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SikayetYonetimi.Domain.Departmanlar;
 using SikayetYonetimi.Domain.Sikayetler;
 using SikayetYonetimi.Domain.YapayZeka;
+using SikayetYonetimi.Infrastructure.Dosyalar;
 using SikayetYonetimi.Infrastructure.Kimlik;
 
 namespace SikayetYonetimi.Infrastructure.Veritabani;
@@ -18,6 +19,8 @@ public sealed class UygulamaVeritabani(DbContextOptions<UygulamaVeritabani> sece
     public DbSet<Departman> Departmanlar => Set<Departman>();
     public DbSet<YapayZekaKullanimi> YapayZekaKullanimlari => Set<YapayZekaKullanimi>();
     public DbSet<YenilemeAnahtari> YenilemeAnahtarlari => Set<YenilemeAnahtari>();
+    public DbSet<EkDosyasi> EkDosyalari => Set<EkDosyasi>();
+    public DbSet<VeriKorumaAnahtari> VeriKorumaAnahtarlari => Set<VeriKorumaAnahtari>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {

@@ -1,7 +1,7 @@
 namespace SikayetYonetimi.Application.Dosyalar;
 
-// Ek dosyalarin sunucu diskinde saklanmasi (Ali karari: dosyalar API ile ayni sunucuda). Dosya rastgele bir anahtarla
-// kaydedilir, kullanicinin verdigi ad dosya sistemine hic girmez (yol saldirisi olmasin).
+// Ek dosyalarinin saklanmasi (uygulamasi Infrastructure'da: veritabani, Ali karari 05.12). Dosya rastgele bir anahtarla
+// kaydedilir, kullanicinin verdigi ad depoya hic girmez.
 public interface IDosyaDeposu
 {
     Task<string> KaydetAsync(Stream icerik, CancellationToken iptal);

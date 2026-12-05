@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\SikayetYonetimi.Domain\SikayetYonetimi.Domain.csproj" />
     <ProjectReference Include="..\..\src\SikayetYonetimi.Application\SikayetYonetimi.Application.csproj" />
     <ProjectReference Include="..\..\src\SikayetYonetimi.Desktop.Core\SikayetYonetimi.Desktop.Core.csproj" />
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Infrastructure\SikayetYonetimi.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
