@@ -14,14 +14,18 @@ public sealed class SahteSikayetDeposu : ISikayetDeposu
 
     public void Sil(Sikayet sikayet) => Kayitlar.Remove(sikayet);
 
+    public SikayetFiltresi? SonFiltre { get; private set; }
+
     public Task<SayfaDto<SikayetOzetiDto>> ListeleAsync(SikayetFiltresi f, int sayfa, int sayfaBoyutu, CancellationToken iptal)
     {
+        SonFiltre = f;
         List<Sikayet> uyanlar = [.. Kayitlar
             .Where(s => f.VatandasId is null || s.VatandasId == f.VatandasId)
             .Where(s => f.DepartmanId is null || s.DepartmanId == f.DepartmanId)
             .Where(s => f.Durum is null || s.Durum == f.Durum)
             .Where(s => !f.SadeceAcik || s.Durum != SikayetDurumu.Cozuldu)
-            .OrderByDescending(s => s.OlusturmaZamani)];
+            .OrderByDescending(s => f.OncelikOnce && s.Oncelik == Oncelik.Yuksek)
+            .ThenByDescending(s => s.OlusturmaZamani)];
         List<SikayetOzetiDto> sayfadakiler = [.. uyanlar.Skip((sayfa - 1) * sayfaBoyutu).Take(sayfaBoyutu)
             .Select(s => new SikayetOzetiDto(s.Id, s.Baslik, s.Durum.ToString(), s.Oncelik.ToString(), s.DepartmanId, null,
                 s.OlusturmaZamani, s.CozumZamani))];

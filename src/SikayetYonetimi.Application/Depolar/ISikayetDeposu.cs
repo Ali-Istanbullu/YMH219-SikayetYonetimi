@@ -27,8 +27,9 @@ public interface ISikayetDeposu
     Task<IReadOnlyList<SikayetSayimi>> SayimlariGetirAsync(CancellationToken iptal);
 }
 
+// OncelikOnce: yuksek oncelikli sikayetler once (calisan ve admin kuyrugu; Ali karari 05.12). Yoksa sadece yeniden eskiye.
 public sealed record SikayetFiltresi(Guid? VatandasId = null, Guid? DepartmanId = null, SikayetDurumu? Durum = null,
-    bool SadeceAcik = false);
+    bool SadeceAcik = false, bool OncelikOnce = false);
 
 // Departman + durum basina sayim ve cozulenlerin toplam cozum suresi (saat).
 public sealed record SikayetSayimi(Guid? DepartmanId, SikayetDurumu Durum, CozumSekli? CozumSekli, int Adet, double ToplamCozumSaati);

@@ -39,8 +39,10 @@ internal sealed class SikayetDeposu(UygulamaVeritabani vt) : ISikayetDeposu
         }
 
         int toplam = await sorgu.CountAsync(iptal);
-        List<SikayetOzetiDto> ogeler = await sorgu
-            .OrderByDescending(s => s.OlusturmaZamani)
+        IOrderedQueryable<Sikayet> sirali = f.OncelikOnce
+            ? sorgu.OrderByDescending(s => s.Oncelik == Oncelik.Yuksek).ThenByDescending(s => s.OlusturmaZamani)
+            : sorgu.OrderByDescending(s => s.OlusturmaZamani);
+        List<SikayetOzetiDto> ogeler = await sirali
             .Skip((sayfa - 1) * sayfaBoyutu).Take(sayfaBoyutu)
             .Select(s => new SikayetOzetiDto(s.Id, s.Baslik, s.Durum.ToString(), s.Oncelik.ToString(), s.DepartmanId,
                 vt.Departmanlar.Where(d => d.Id == s.DepartmanId).Select(d => d.Ad).FirstOrDefault(),
