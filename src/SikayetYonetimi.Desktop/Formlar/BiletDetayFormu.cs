@@ -15,6 +15,7 @@ public sealed class BiletDetayFormu : XtraForm
     public BiletDetayFormu(BiletDetayGorunumModeli vm, Guid sikayetId)
     {
         _vm = vm;
+        IconOptions.Icon = Platform.UygulamaSimgesi.Al();
         Text = "Bilet";
         StartPosition = FormStartPosition.CenterParent;
         Platform.PencereBoyutu.Sigdir(this, new Size(1000, 820), new Size(760, 560));

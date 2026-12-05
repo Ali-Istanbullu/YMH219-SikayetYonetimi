@@ -26,6 +26,7 @@ public sealed class AnaForm : XtraForm
     {
         _vm = vm;
         _servisler = servisler;
+        IconOptions.Icon = Platform.UygulamaSimgesi.Al();
         Text = vm.Baslik;
         StartPosition = FormStartPosition.CenterScreen;
         Platform.PencereBoyutu.Sigdir(this, new Size(1280, 800), new Size(900, 560));

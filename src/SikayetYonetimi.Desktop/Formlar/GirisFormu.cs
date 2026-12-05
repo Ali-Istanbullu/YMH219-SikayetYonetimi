@@ -19,6 +19,7 @@ public sealed class GirisFormu : XtraForm
     public GirisFormu(GirisGorunumModeli vm)
     {
         _vm = vm;
+        IconOptions.Icon = Platform.UygulamaSimgesi.Al();
         Text = "Şikayet Yönetimi — Giriş";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
