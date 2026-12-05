@@ -10,13 +10,15 @@ using SikayetYonetimi.Contracts.Kimlik;
 namespace SikayetYonetimi.Api.Controllers;
 
 /// <summary>Hesap ve oturum: kayit, e-posta dogrulama, giris, oturum yenileme, cikis, sifre.</summary>
-/// <remarks>Giris yapmamis kullanicinin uclari istek sinirina tabi (kaba kuvvet ve mail bombardimanina karsi).</remarks>
+/// <remarks>Giris yapmamis kullanicinin uclari istek sinirina tabi (kaba kuvvet ve mail bombardimanina karsi).
+/// Girissiz uclar tek tek [AllowAnonymous]; sinif duzeyinde DEGIL (sinifta olsa "ben" ucunun [Authorize]'unu da ezerdi).</remarks>
 [ApiController]
 [Route("api/v1/kimlik")]
 [Produces("application/json")]
 public sealed class KimlikController(ISender mediator) : ControllerBase
 {
     /// <summary>Vatandas kaydi. Hesap olsun olmasin ayni cevap; dogrulama baglantisi maile gider.</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("kayit")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -28,6 +30,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Maildeki baglantidaki kodla e-posta dogrulama.</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("eposta-dogrulama")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -38,6 +41,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Dogrulama mailini yeniden gonder (hesap yoksa ya da dogrulanmissa sessizce bir sey yapmaz).</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("dogrulama-maili")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -48,6 +52,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Giris. cerez=true (web): yenileme anahtari HttpOnly cereze yazilir, govdede donmez.</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("giris")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType<OturumDto>(StatusCodes.Status200OK)]
@@ -59,6 +64,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Oturum yenileme. Anahtar govdede (masaustu) ya da cerezde (web); her yenilemede anahtar degisir.</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("oturum-yenileme")]
     [ProducesResponseType<OturumDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -72,6 +78,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Cikis: yenileme anahtari iptal edilir (erisim anahtari en fazla 15 dk daha gecerli kalir).</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("cikis")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CikisYap(OturumYenileIstegi istek, CancellationToken iptal)
@@ -86,6 +93,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Sifre sifirlama baglantisi iste (hesap olsun olmasin ayni cevap).</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("sifre-sifirlama")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -96,6 +104,7 @@ public sealed class KimlikController(ISender mediator) : ControllerBase
     }
 
     /// <summary>Maildeki baglantiyla yeni sifre (sifre sifirlama ve calisanin ilk sifresi).</summary>
+    [AllowAnonymous]   // girissiz (giris, kayit, sifre); varsayilan "giris gerekir"
     [HttpPost("sifre")]
     [EnableRateLimiting(Program.KimlikSiniri)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

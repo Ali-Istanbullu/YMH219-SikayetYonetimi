@@ -21,6 +21,9 @@ internal sealed class HataYakalayici(IProblemDetailsService problemler, ILogger<
 
         (int kod, string baslik) = hata switch
         {
+            // Kestrel'in istek hatasi (govde 1 MB sinirini asti, bozuk istek): kendi durum kodu (413, 400 ...).
+            BadHttpRequestException kotuIstek => (kotuIstek.StatusCode,
+                kotuIstek.StatusCode == StatusCodes.Status413PayloadTooLarge ? "İstek çok büyük" : "Geçersiz istek"),
             DogrulamaHatasi => (StatusCodes.Status400BadRequest, "Geçersiz istek"),
             KimlikDogrulamaHatasi => (StatusCodes.Status401Unauthorized, "Giriş yapılamadı"),
             YetkisizIslemHatasi => (StatusCodes.Status403Forbidden, "Yetkisiz işlem"),
@@ -36,9 +39,13 @@ internal sealed class HataYakalayici(IProblemDetailsService problemler, ILogger<
             : new ProblemDetails();
         problem.Status = kod;
         problem.Title = baslik;
-        problem.Detail = kod == StatusCodes.Status500InternalServerError
-            ? "Beklenmeyen bir hata oluştu. Sorun sürerse yöneticiye bu kodla başvurun: " + http.TraceIdentifier
-            : hata.Message;
+        problem.Detail = kod switch
+        {
+            StatusCodes.Status500InternalServerError => "Beklenmeyen bir hata oluştu. Sorun sürerse yöneticiye bu kodla başvurun: " + http.TraceIdentifier,
+            StatusCodes.Status413PayloadTooLarge => "Gönderilen veri izin verilen boyutu aşıyor.",
+            _ when hata is BadHttpRequestException => "İstek okunamadı.",   // Kestrel'in Ingilizce ic mesaji disari gitmez
+            _ => hata.Message
+        };
 
         if (hata is KotaDolduHatasi { YenilenmeZamani: { } yenilenme })
         {

@@ -9,16 +9,28 @@ using SikayetYonetimi.Contracts.Kimlik;
 namespace SikayetYonetimi.SmokeTests;
 
 // Bellekte calisan gercek API. Ayarlar ortam degiskeni gibi verilir (UseSetting): Program.cs acilista okur.
-public sealed class ApiFabrikasi(int kimlikDakikada) : WebApplicationFactory<Program>
+// ortam: Development (varsayilan, Scalar/OpenAPI acik) ya da Production (guvenlik basliklari, HSTS). ekAyarlar: test basina.
+public sealed class ApiFabrikasi(int kimlikDakikada, string ortam = "Development", IReadOnlyDictionary<string, string>? ekAyarlar = null)
+    : WebApplicationFactory<Program>
 {
     public const string AdminEposta = "admin@smoke.test";
     public const string AdminSifre = "Smoke.Admin1";
 
     private readonly string _klasor = Path.Combine(Path.GetTempPath(), "sikayet-smoke-" + Guid.NewGuid().ToString("N"));
 
+    // Docker imajindaki gibi: web sitesinin derlemesi wwwroot'ta (burada kucuk bir ornek). Sunucu kurulmadan ONCE var olmali.
+    private string WebKlasoru()
+    {
+        string kok = Path.Combine(_klasor, "wwwroot");
+        Directory.CreateDirectory(Path.Combine(kok, "assets"));
+        File.WriteAllText(Path.Combine(kok, "index.html"), "<!doctype html><title>web</title><div id=\"root\"></div>");
+        File.WriteAllText(Path.Combine(kok, "assets", "uygulama-abc123.js"), "console.log(1)");
+        return kok;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(ortam);
         builder.UseSetting("ConnectionStrings:Veritabani", Ortam.BaglantiMetni);
         builder.UseSetting("Jwt:Anahtar", Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48)));
         builder.UseSetting("KurucuAdmin:Eposta", AdminEposta);
@@ -26,10 +38,13 @@ public sealed class ApiFabrikasi(int kimlikDakikada) : WebApplicationFactory<Pro
         builder.UseSetting("Smtp:Sunucu", "localhost");
         builder.UseSetting("Smtp:Port", Ortam.SmtpPortu.ToString());
         builder.UseSetting("Web:AdresTabani", "https://web.smoke.test");
-        builder.UseSetting("Dosyalar:Klasor", Path.Combine(_klasor, "ekler"));
-        builder.UseSetting("Dosyalar:AnahtarKlasoru", Path.Combine(_klasor, "anahtarlar"));
         builder.UseSetting("Loglama:Klasor", Path.Combine(_klasor, "loglar"));
         builder.UseSetting("IstekSiniri:KimlikDakikada", kimlikDakikada.ToString());
+        foreach ((string ad, string deger) in ekAyarlar ?? new Dictionary<string, string>())
+        {
+            builder.UseSetting(ad, deger);
+        }
+        builder.UseWebRoot(WebKlasoru());
     }
 
     // HTTPS adresli istemci: yenileme cerezi Secure, http'de geri gonderilmezdi.

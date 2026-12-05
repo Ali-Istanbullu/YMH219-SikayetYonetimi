@@ -38,7 +38,7 @@ public static class Ortam
     [AssemblyCleanup]
     public static async Task KapatAsync()
     {
-        await Api.DisposeAsync();
+        if (Api is not null) await Api.DisposeAsync();   // baslatma yarida kaldiysa (Docker yok) yok
         if (_veritabani is not null) await _veritabani.DisposeAsync();
         if (_mail is not null) await _mail.DisposeAsync();
     }
