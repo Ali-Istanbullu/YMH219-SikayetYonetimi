@@ -5,6 +5,8 @@
     <Project Path="src/SikayetYonetimi.Infrastructure/SikayetYonetimi.Infrastructure.csproj" />
     <Project Path="src/SikayetYonetimi.Contracts/SikayetYonetimi.Contracts.csproj" />
     <Project Path="src/SikayetYonetimi.Api/SikayetYonetimi.Api.csproj" />
+    <Project Path="src/SikayetYonetimi.Desktop.Core/SikayetYonetimi.Desktop.Core.csproj" />
+    <Project Path="src/SikayetYonetimi.Desktop/SikayetYonetimi.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SikayetYonetimi.UnitTests/SikayetYonetimi.UnitTests.csproj" />
