@@ -9,12 +9,18 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SikayetYonetimi</AssemblyName>
     <Version>1.0.0</Version>
+    <Product>Şikayet Yönetimi</Product>
+    <!-- Sadece Turkce kaynak klasorleri yayinlanir (de, ja, ru ... gelmesin). -->
+    <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
+    <ApplicationIcon>..\..\assets\sikayetyonetimi.ico</ApplicationIcon>
     <!-- Linux CI/kapsayicida derleme denetimi icin (calistirilamaz); Windows'ta etkisi yok. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DevExpress.Win" />
+    <!-- Sadece kullanilan DevExpress parcalari: DevExpress.Win toplu paketi Excel/Word/PDF dahil ~325 MB getiriyordu. -->
+    <PackageReference Include="DevExpress.Win.Grid" />
+    <PackageReference Include="DevExpress.Win.Navigation" />
     <PackageReference Include="DevExpress.Win.Charts" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Serilog" />
