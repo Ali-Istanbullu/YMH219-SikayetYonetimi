@@ -1,0 +1,42 @@
+# ================================================================================
+#  Render Blueprint: sunucu tanimi (Ali karari 05.12: Render ucretsiz, Docker; veritabani Neon; mail Gmail).
+#  Render panelinde: New > Blueprint > bu repo. "sync: false" degerleri ilk kurulumda panelde sorulur; repoya girmez.
+#  Ucretsiz katman: 15 dk istek yoksa uyur, ilk istek ~1 dk bekler; disk kalici degil (ekler ve anahtarlar veritabaninda).
+# ================================================================================
+services:
+  - type: web
+    name: sikayet-yonetimi
+    runtime: docker
+    plan: free
+    region: frankfurt            # Turkiye'ye en yakin Render bolgesi
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /saglik
+    autoDeployTrigger: checksPass   # main'e push: GitHub Actions testleri gecerse kurulur
+    envVars:
+      # Neon panelindeki baglanti adresi (postgresql://...?sslmode=require); oldugu gibi yapistirilir.
+      - key: ConnectionStrings__Veritabani
+        sync: false
+      # JWT imza anahtari: Render rastgele uretir (256 bit), kimse gormez.
+      - key: Jwt__Anahtar
+        generateValue: true
+      # Sitenin adresi (mail baglantilari buraya gider): https://<servis-adi>.onrender.com
+      - key: Web__AdresTabani
+        sync: false
+      # Gmail: 2 adimli dogrulama + uygulama sifresi (normal Gmail sifresi DEGIL).
+      - key: Smtp__Sunucu
+        value: smtp.gmail.com
+      - key: Smtp__Port
+        value: "587"
+      - key: Smtp__Tls
+        value: "true"
+      - key: Smtp__KullaniciAdi
+        sync: false
+      - key: Smtp__Sifre
+        sync: false
+      - key: Smtp__GonderenAdres
+        sync: false
+      # Ilk admin hesabi (sadece veritabaninda hic admin yokken kullanilir).
+      - key: KurucuAdmin__Eposta
+        sync: false
+      - key: KurucuAdmin__Sifre
+        sync: false

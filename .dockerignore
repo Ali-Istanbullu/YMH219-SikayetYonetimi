@@ -1,0 +1,22 @@
+# Docker'a giden dosyalar: sadece derleme icin gerekenler (sirlar ve ciktilar disarida).
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/TestResults
+**/test-results
+**/playwright-report
+.git
+.vs
+.vscode
+.idea
+docker/.env
+**/.env
+**/appsettings.Production.json
+**/sunucu-verisi
+publish
+installer
+assets
+tests
+src/SikayetYonetimi.Desktop
+src/SikayetYonetimi.Desktop.Core
