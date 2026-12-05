@@ -110,6 +110,11 @@ public sealed class OturumYoneticisi
         {
             throw new ApiHatasi(0, "Sunucu adresi geçersiz. Örnek: https://sunucu.ornek.com", new Dictionary<string, string[]>());
         }
+        // Sifre ve anahtar duz metin gitmesin: http sadece bu bilgisayardaki gelistirme sunucusuna.
+        if (adres.Scheme == Uri.UriSchemeHttp && !adres.IsLoopback)
+        {
+            throw new ApiHatasi(0, "Güvenlik için sunucu adresi https:// ile başlamalı.", new Dictionary<string, string[]>());
+        }
         return adres;
     }
 

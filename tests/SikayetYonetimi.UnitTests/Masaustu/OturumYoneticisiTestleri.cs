@@ -112,6 +112,7 @@ public sealed class OturumYoneticisiTestleri
     [TestMethod]
     [DataRow("ftp://sunucu")]
     [DataRow("https://")]
+    [DataRow("http://sunucu.ornek.com")]   // uzak sunucuya sifresiz baglanti (http) yok
     public void Gecersiz_adres_reddedilir(string girilen) =>
         Assert.ThrowsExactly<ApiHatasi>(() => OturumYoneticisi.AdresCoz(girilen));
 }
