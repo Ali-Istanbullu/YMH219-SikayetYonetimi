@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Smoke testleri: gercek API (WebApplicationFactory, bellekte sunucu) + gercek PostgreSQL ve Mailpit (Testcontainers,
+       Docker gerekir). Uctan uca akislar: kayit -> mail -> dogrulama -> giris -> sikayet -> calisan -> SignalR -> cozum. -->
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Api\SikayetYonetimi.Api.csproj" />
+  </ItemGroup>
+
+</Project>
