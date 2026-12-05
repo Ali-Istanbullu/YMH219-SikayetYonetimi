@@ -2,6 +2,7 @@
 //  SIKAYET YONETIMI API BASLANGIC NOKTASI ("kompozisyon koku")
 //  Katmanlar ve servisler burada birbirine baglanir; DI container sadece burada kurulur.
 // ================================================================================
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
@@ -111,7 +112,11 @@ builder.Services.AddRateLimiter(o =>
 });
 
 // ---------- Controller'lar, hatalar, SignalR, OpenAPI ----------
-builder.Services.AddControllers(o => TurkceModelMesajlari.Uygula(o.ModelBindingMessageProvider));
+builder.Services.AddControllers(o => TurkceModelMesajlari.Uygula(o.ModelBindingMessageProvider))
+    // Sayilar sadece sayi olarak kabul edilir ("5" metni degil). OpenAPI belgesi de sayilari tek tur yazar; web'in
+    // urettigi tipler "number | string" olmaz.
+    .AddJsonOptions(o => o.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);   // OpenAPI bunu okur
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = baglam => TurkceModelMesajlari.BaslikVer(baglam.ProblemDetails));
 builder.Services.AddExceptionHandler<HataYakalayici>();
 builder.Services.AddSignalR();
