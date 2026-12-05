@@ -10,6 +10,7 @@ public sealed record DepartmanIstatistigiDto(
 
 public sealed record IstatistikDto(
     int ToplamSikayet,
+    int ToplamCozulen,
     int Yonlendirilmemis,
     int OtoCozumBekleyen,
     int OtoCozumleKapanan,

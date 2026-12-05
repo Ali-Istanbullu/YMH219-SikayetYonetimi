@@ -1361,6 +1361,8 @@ export interface components {
             /** Format: int32 */
             toplamSikayet: number;
             /** Format: int32 */
+            toplamCozulen: number;
+            /** Format: int32 */
             yonlendirilmemis: number;
             /** Format: int32 */
             otoCozumBekleyen: number;

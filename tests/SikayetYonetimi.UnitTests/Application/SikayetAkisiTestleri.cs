@@ -182,6 +182,25 @@ public sealed class SikayetAkisiTestleri
         Assert.AreEqual(2, (await _o.Gonder(new SikayetlerSorgusu(Durum: SikayetDurumu.Yonlendirilmemis))).Toplam);
     }
 
+    [TestMethod]
+    public async Task Liste_CalisanVeAdmindeYuksekOncelikOnce_VatandastaSadeceTarih()
+    {
+        _o.YapayZeka.Analiz = _ => new YapayZekaAnalizi("x", Duygu.Kizgin, "Teknik Destek", null);
+        await _o.Gonder(new SikayetOlusturKomutu("Eski ve kızgın", "metin", (await _o.Gonder(new SikayetAnalizEtKomutu("x"))).AnalizId));
+        _o.Saat.Ilerlet(TimeSpan.FromMinutes(5));
+        _o.YapayZeka.Analiz = _ => new YapayZekaAnalizi("x", Duygu.Notr, "Teknik Destek", null);
+        await _o.Gonder(new SikayetOlusturKomutu("Yeni ve normal", "metin", (await _o.Gonder(new SikayetAnalizEtKomutu("x"))).AnalizId));
+
+        Vatandas();
+        Assert.AreEqual("Yeni ve normal", (await _o.Gonder(new SikayetlerSorgusu())).Ogeler[0].Baslik);
+        Assert.IsFalse(_o.Sikayetler.SonFiltre!.OncelikOnce);
+        Calisan(_teknik);
+        Assert.AreEqual("Eski ve kızgın", (await _o.Gonder(new SikayetlerSorgusu())).Ogeler[0].Baslik);
+        Admin();
+        Assert.AreEqual("Eski ve kızgın", (await _o.Gonder(new SikayetlerSorgusu())).Ogeler[0].Baslik);
+        Assert.IsTrue(_o.Sikayetler.SonFiltre!.OncelikOnce);
+    }
+
     // ---------------- Oto-cozum, mesaj, nihai cozum ----------------
 
     [TestMethod]
@@ -376,6 +395,7 @@ public sealed class SikayetAkisiTestleri
         IstatistikDto ist = await _o.Gonder(new IstatistikSorgusu());
 
         Assert.AreEqual(3, ist.ToplamSikayet);
+        Assert.AreEqual(2, ist.ToplamCozulen);
         Assert.AreEqual(1, ist.Yonlendirilmemis);
         Assert.AreEqual(1, ist.OtoCozumleKapanan);
         Assert.AreEqual(0.5, ist.OtoCozumOrani);

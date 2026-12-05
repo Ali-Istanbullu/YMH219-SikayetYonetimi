@@ -37,6 +37,7 @@ internal sealed class IstatistikIsleyici(IKullaniciBaglami kullanici, ISikayetDe
 
         return new IstatistikDto(
             ToplamSikayet: Topla(_ => true),
+            ToplamCozulen: cozulen,
             Yonlendirilmemis: Topla(s => s.Durum == SikayetDurumu.Yonlendirilmemis),
             OtoCozumBekleyen: Topla(s => s.Durum == SikayetDurumu.OtoCozumBekliyor),
             OtoCozumleKapanan: otoCozumle,
