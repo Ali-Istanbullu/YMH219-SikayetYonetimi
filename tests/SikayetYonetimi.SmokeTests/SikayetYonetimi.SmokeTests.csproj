@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SikayetYonetimi.Api\SikayetYonetimi.Api.csproj" />
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Desktop.Core\SikayetYonetimi.Desktop.Core.csproj" />
   </ItemGroup>
 
 </Project>
