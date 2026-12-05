@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Masaustu uygulamasinin arayuzden bagimsiz kismi: API ve SignalR istemcisi, oturum, ViewModel'ler.
+       WinForms/DevExpress'e bagimli DEGIL (net10.0): testleri Windows'suz da calisir. Formlar SikayetYonetimi.Desktop'ta. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SikayetYonetimi.Contracts\SikayetYonetimi.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SikayetYonetimi.UnitTests" />
+    <InternalsVisibleTo Include="SikayetYonetimi.SmokeTests" />
+  </ItemGroup>
+
+</Project>
