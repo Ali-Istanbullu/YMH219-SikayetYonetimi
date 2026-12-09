@@ -1,5 +1,5 @@
 # ================================================================================
-#  Render Blueprint: sunucu tanimi (Ali karari 05.12: Render ucretsiz, Docker; veritabani Neon; mail Gmail).
+#  Render Blueprint: sunucu tanimi (Ali karari 05.12: Render ucretsiz, Docker; veritabani Neon; mail Brevo 09.12).
 #  Render panelinde: New > Blueprint > bu repo. "sync: false" degerleri ilk kurulumda panelde sorulur; repoya girmez.
 #  Ucretsiz katman: 15 dk istek yoksa uyur, ilk istek ~1 dk bekler; disk kalici degil (ekler ve anahtarlar veritabaninda).
 # ================================================================================
@@ -22,18 +22,13 @@ services:
       # Sitenin adresi (mail baglantilari buraya gider): https://<servis-adi>.onrender.com
       - key: Web__AdresTabani
         sync: false
-      # Gmail: 2 adimli dogrulama + uygulama sifresi (normal Gmail sifresi DEGIL).
-      - key: Smtp__Sunucu
-        value: smtp.gmail.com
-      - key: Smtp__Port
-        value: "587"
-      - key: Smtp__Tls
-        value: "true"
-      - key: Smtp__KullaniciAdi
+      # Mail: Brevo HTTP API (Render ucretsiz plani SMTP portlarini 25/465/587 engelliyor; Ali karari 09.12).
+      # Anahtar Brevo panelinden (SMTP & API > API keys); gonderen adres Brevo panelinde dogrulanmis olmali.
+      - key: Mail__Saglayici
+        value: Brevo
+      - key: Brevo__ApiAnahtari
         sync: false
-      - key: Smtp__Sifre
-        sync: false
-      - key: Smtp__GonderenAdres
+      - key: Brevo__GonderenAdres
         sync: false
       # Ilk admin hesabi (sadece veritabaninda hic admin yokken kullanilir).
       - key: KurucuAdmin__Eposta
