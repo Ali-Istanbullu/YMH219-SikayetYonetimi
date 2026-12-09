@@ -1,6 +1,6 @@
 namespace SikayetYonetimi.Infrastructure.Mail;
 
-// "Smtp" bolumu. Gelistirmede Mailpit (localhost:1025, sifresiz, TLS yok); uretimde gercek sunucu.
+// "Smtp" bolumu (Mail:Saglayici = Smtp iken; varsayilan). Gelistirmede Mailpit (localhost:1025, sifresiz, TLS yok); uretimde gercek sunucu.
 // Sifre SIRDIR: appsettings'e yazilmaz (user-secrets / Smtp__Sifre ortam degiskeni).
 public sealed class SmtpAyarlari
 {

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik (ASP.NET Core Identity + JWT), mail (MailKit), dosya deposu,
+  <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik (ASP.NET Core Identity + JWT), mail (MailKit SMTP ya da Brevo HTTP API), dosya deposu,
        yapay zeka saglayicilari, arka plan servisleri. Application'daki arayuzleri uygular. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SikayetYonetimi.SmokeTests" />
+    <InternalsVisibleTo Include="SikayetYonetimi.UnitTests" />
   </ItemGroup>
 
   <ItemGroup>

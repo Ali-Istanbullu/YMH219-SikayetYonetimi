@@ -1,21 +1,12 @@
 using System.Net;
-using MailKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using MimeKit;
 using SikayetYonetimi.Application.Bildirimler;
 
 namespace SikayetYonetimi.Infrastructure.Mail;
 
-// MailKit ile SMTP. Her mail ayri baglanti (gunde az sayida mail; baglanti havuzu gereksiz karmasiklik).
+// Maillerin ICERIGI (konu, duz metin, HTML). Gonderme isi IMailGonderici'de (SMTP ya da Brevo).
 // Kullanicidan gelen metinler (baslik, cozum, ad) HTML'e kodlanarak konur: HTML/script enjeksiyonu olmaz.
-// Her mailin duz metin surumu de var (HTML gostermeyen istemciler ve spam filtreleri icin).
-internal sealed class MailServisi(IOptions<SmtpAyarlari> ayarlar, ILogger<MailServisi> log) : IMailServisi
+internal sealed class MailServisi(IMailGonderici gonderici) : IMailServisi
 {
-    private readonly SmtpAyarlari _ayarlar = ayarlar.Value;
-
     public Task NihaiCozumBildirAsync(string eposta, string sikayetBasligi, string cozumMetni, CancellationToken iptal) =>
         GonderAsync(eposta, $"Şikayetiniz çözüldü: {sikayetBasligi}",
             $"Merhaba,\n\n\"{sikayetBasligi}\" başlıklı şikayetiniz çözüldü.\n\nÇözüm:\n{cozumMetni}\n\nŞikayet Yönetim Sistemi",
@@ -43,32 +34,8 @@ internal sealed class MailServisi(IOptions<SmtpAyarlari> ayarlar, ILogger<MailSe
             "<p>Bu isteği siz yapmadıysanız bu maili yok sayın; şifreniz değişmez.</p>",
             iptal);
 
-    private async Task GonderAsync(string alici, string konu, string duzMetin, string html, CancellationToken iptal)
-    {
-        var mesaj = new MimeMessage();
-        mesaj.From.Add(new MailboxAddress(_ayarlar.GonderenAd, _ayarlar.GonderenAdres));
-        mesaj.To.Add(MailboxAddress.Parse(alici));
-        mesaj.Subject = konu;
-        mesaj.Body = new BodyBuilder { TextBody = duzMetin, HtmlBody = html }.ToMessageBody();
-
-        try
-        {
-            using var istemci = new SmtpClient { Timeout = 15_000 };
-            await istemci.ConnectAsync(_ayarlar.Sunucu, _ayarlar.Port,
-                _ayarlar.Tls ? SecureSocketOptions.StartTls : SecureSocketOptions.None, iptal);
-            if (!string.IsNullOrEmpty(_ayarlar.KullaniciAdi))
-            {
-                await istemci.AuthenticateAsync(_ayarlar.KullaniciAdi, _ayarlar.Sifre ?? "", iptal);
-            }
-            await istemci.SendAsync(new SendRequest(mesaj), iptal);
-            await istemci.DisconnectAsync(quit: true, iptal);
-            log.LogInformation("Mail gonderildi: {Konu}", konu);   // alici adresi loglanmaz (KVKK)
-        }
-        catch (Exception hata) when (hata is not OperationCanceledException)
-        {
-            throw new MailGonderilemediHatasi($"Mail gönderilemedi ({_ayarlar.Sunucu}:{_ayarlar.Port}).", hata);
-        }
-    }
+    private Task GonderAsync(string alici, string konu, string duzMetin, string html, CancellationToken iptal) =>
+        gonderici.GonderAsync(new MailMesaji(alici, konu, duzMetin, html), iptal);
 
     private static string H(string metin) => WebUtility.HtmlEncode(metin);
 

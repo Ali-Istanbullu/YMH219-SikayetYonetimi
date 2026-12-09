@@ -44,8 +44,7 @@ public static class BagimlilikKaydi
 
         KimlikEkle(servisler, ayarlar);
 
-        servisler.AddOptions<SmtpAyarlari>().Bind(ayarlar.GetSection(SmtpAyarlari.Bolum));
-        servisler.AddScoped<IMailServisi, MailServisi>();
+        MailEkle(servisler, ayarlar);
 
         // Ekler ve Data Protection anahtarlari veritabaninda (sunucu diski kalici degil; Ali karari 05.12).
         servisler.AddScoped<IDosyaDeposu, VeritabaniDosyaDeposu>();
@@ -95,6 +94,35 @@ public static class BagimlilikKaydi
         servisler.AddSingleton<JwtUretici>();
         servisler.AddScoped<IKimlikServisi, KimlikServisi>();
         servisler.AddScoped<IKullaniciBilgisi, KullaniciBilgisi>();
+    }
+
+    // Mail:Saglayici = Smtp (varsayilan; gelistirme Mailpit) | Brevo (HTTP API; Render ucretsiz SMTP'yi engelliyor).
+    private static void MailEkle(IServiceCollection servisler, IConfiguration ayarlar)
+    {
+        servisler.AddScoped<IMailServisi, MailServisi>();
+        string saglayici = ayarlar["Mail:Saglayici"] ?? "Smtp";
+        switch (saglayici)
+        {
+            case "Smtp":
+                servisler.AddOptions<SmtpAyarlari>().Bind(ayarlar.GetSection(SmtpAyarlari.Bolum));
+                servisler.AddScoped<IMailGonderici, SmtpMailGonderici>();
+                break;
+            case "Brevo":
+                servisler.AddOptions<BrevoAyarlari>().Bind(ayarlar.GetSection(BrevoAyarlari.Bolum))
+                    .Validate(b => !string.IsNullOrWhiteSpace(b.ApiAnahtari), "Brevo:ApiAnahtari ayarlanmamis.")
+                    .Validate(b => System.Net.Mail.MailAddress.TryCreate(b.GonderenAdres, out _),
+                        "Brevo:GonderenAdres gecerli bir e-posta olmali (Brevo panelinde dogrulanmis adres).")
+                    .ValidateOnStart();
+                servisler.AddHttpClient<IMailGonderici, BrevoMailGonderici>((saglayiciKapsami, istemci) =>
+                {
+                    istemci.BaseAddress = saglayiciKapsami
+                        .GetRequiredService<Microsoft.Extensions.Options.IOptions<BrevoAyarlari>>().Value.AdresTabani;
+                    istemci.Timeout = TimeSpan.FromSeconds(15);
+                });
+                break;
+            default:
+                throw new InvalidOperationException($"Mail:Saglayici bilinmiyor: '{saglayici}'. Gecerli degerler: Smtp, Brevo.");
+        }
     }
 
     private static void YapayZekaEkle(IServiceCollection servisler, IConfiguration ayarlar)
