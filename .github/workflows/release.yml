@@ -1,0 +1,68 @@
+# CD: "v" ile baslayan bir etiket (ornek v1.0.0) gonderilince masaustu kurulumu GitHub Release'e yuklenir.
+# (Sunucu tarafi ayri: main'e push + CI yesil -> Render kendisi kurar.)
+#
+# Iki is, sirayla: once Ubuntu'da birim + SMOKE testleri (smoke Linux Docker ister; Windows sunucusunda calismaz),
+# gecerse Windows'ta masaustu yayinlanir ve Inno Setup ile kurulum exe'si derlenir. Test gecmeden kurulum yayinlanmaz.
+#
+# DevExpress: Ali karari (05.12) - kurulum DevExpress DENEME (trial) surumuyle derlenip yayinlanir; README'de yazar.
+# DevExpress_License sirri (Ali'nin deneme anahtari) repo ayarlarinda; kurulum-olustur.ps1 -DenemeLisansiylaDevam.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # Release olusturup dosya yukleyebilmek icin
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DevExpress_License: ${{ secrets.DevExpress_License }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Birim testleri
+        run: dotnet test tests/SikayetYonetimi.UnitTests -c Release
+
+      - name: Smoke testleri
+        run: dotnet test tests/SikayetYonetimi.SmokeTests -c Release --logger "console;verbosity=normal"
+
+  kurulumu-yayinla:
+    needs: test
+    runs-on: windows-latest
+    env:
+      DevExpress_License: ${{ secrets.DevExpress_License }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Inno Setup yeni Windows sunucu imajlarinda hazir gelmiyor; her seferinde kurulur.
+      - name: Inno Setup kur
+        run: choco install innosetup --no-progress -y
+
+      - name: Masaustunu yayinla ve kurulum exe'sini derle
+        shell: powershell
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe bulunamadi" }
+          powershell -ExecutionPolicy Bypass -File installer\kurulum-olustur.ps1 -Iscc $iscc.FullName -DenemeLisansiylaDevam
+          if ($LASTEXITCODE -ne 0) { throw "Kurulum olusturulamadi" }
+
+      - name: GitHub Release'e yukle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/*.exe
+          body: |
+            Masaustu uygulamasi (calisanlar ve admin icin) kurulumu. Web sitesi: https://sikayet-yonetimi.onrender.com
+
+            **Not:** Masaustu uygulamasi DevExpress WinForms bilesenlerinin **deneme (trial / evaluation) surumuyle**
+            derlenmistir. Ayrinti README'de.

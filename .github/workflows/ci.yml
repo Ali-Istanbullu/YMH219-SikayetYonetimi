@@ -1,0 +1,75 @@
+# CI: her push ve pull request'te derle + test et (temiz bir Ubuntu sunucusunda).
+# Render "testler gecince kur" (render.yaml: autoDeployTrigger checksPass) bu isin sonucuna bakar:
+# kirmizi biterse yeni surum sunucuya GITMEZ.
+#
+# Tek is (job): .NET bir kez derlenir. Derleme basariliysa test adimlarinin HEPSI calisir; biri kirmizi olsa da
+# digerlerinin sonucu gorunur (job sonunda yine kirmizi olur). Web adimlari .NET derlemesinden bagimsiz.
+# - Smoke testleri gercek PostgreSQL 18 ve Mailpit'i Testcontainers ile Docker'da acar (Ubuntu sunucusunda Docker hazir).
+# - Masaustu (WinForms + DevExpress) Linux'ta da derlenir (EnableWindowsTargeting); DevExpress_License sirri yoksa
+#   deneme uyarisi (DX1000) verir, derleme bozulmaz.
+# - Docker imaji da derlenir: Render'in derleyecegi imaj burada bozulmussa kurulumdan once yakalanir.
+# - Playwright (tarayici) testleri CI'da yok: API + compose + tarayici gerektiriyor; gelistirici bilgisayarinda calisir.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  derle-ve-test:
+    runs-on: ubuntu-latest
+    env:
+      DevExpress_License: ${{ secrets.DevExpress_License }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Paketleri indir
+        run: dotnet restore
+
+      - name: Derle
+        id: derle
+        run: dotnet build --no-restore -c Release
+
+      - name: Birim testleri
+        if: ${{ !cancelled() && steps.derle.outcome == 'success' }}
+        run: dotnet test tests/SikayetYonetimi.UnitTests --no-build -c Release
+
+      - name: Smoke testleri (API + gercek PostgreSQL + Mailpit, Docker)
+        if: ${{ !cancelled() && steps.derle.outcome == 'success' }}
+        run: dotnet test tests/SikayetYonetimi.SmokeTests --no-build -c Release --logger "console;verbosity=normal"
+
+      - name: Web paketleri
+        id: web
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npm ci
+
+      - name: Web lint
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        working-directory: web
+        run: npm run lint
+
+      - name: Web birim testleri
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        working-directory: web
+        run: npm test
+
+      - name: Web derleme (TypeScript + Vite)
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        working-directory: web
+        run: npm run build
+
+      - name: Docker imaji (Render'in derleyecegi)
+        if: ${{ !cancelled() }}
+        run: docker build -t sikayet-yonetimi:ci .
