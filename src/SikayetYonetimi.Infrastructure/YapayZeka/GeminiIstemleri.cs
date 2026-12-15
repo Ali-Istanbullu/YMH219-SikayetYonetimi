@@ -19,8 +19,13 @@ internal static class GeminiIstemleri
         1. duzeltilmisMetin: Metnin yazım, noktalama ve dilbilgisi hatalarını düzelt; anlaşılır ve saygılı bir dile getir.
            Anlamı DEĞİŞTİRME, bilgi EKLEME ya da ÇIKARMA, birinci tekil şahıs anlatımı koru. Metin zaten düzgünse aynen döndür.
            [TC_1], [TELEFON_1], [EPOSTA_1], [IBAN_1] gibi köşeli parantezli yer tutucuları HARFİ HARFİNE aynen koru.
-        2. duygu: Metnin duygusu. Olumlu, Notr, Olumsuz ya da Kizgin. Öfke, hakaret, büyük harfle bağırma, ünlemler,
-           "rezalet", "yeter artık" gibi ifadeler Kizgin; sadece memnuniyetsizlik Olumsuz.
+        2. duygu: Yazarın ÖFKESİNİ değerlendir; sorunun ne kadar önemli ya da acil olduğunu DEĞİL.
+           - Kizgin: SADECE açık öfke belirtisi varsa: hakaret ya da küfür; "rezalet", "yeter artık", "bıktım", "utanmıyor
+             musunuz" gibi ifadeler; tehdit (dava açarım, her yerde şikayet ederim); metnin büyük kısmı BÜYÜK HARF; "!!!".
+           - Olumsuz: sorun ya da memnuniyetsizlik bildiren sakin veya kibar metin. "lütfen", "acil", "bugün halledin",
+             "hâlâ çözülmedi" gibi rica, aciliyet ve sitem ifadeleri tek başına Kizgin DEĞİLDİR.
+           - Notr: soru, bilgi isteği ya da duygusu belli olmayan metin.  - Olumlu: teşekkür, memnuniyet.
+           Emin değilsen Kizgin seçme; Kizgin şikayet yüksek öncelik alır, yanlış Kizgin başkalarının sırasını geciktirir.
         3. departman: Şikayetin gitmesi gereken departman; <departmanlar> listesindeki adlardan BİRİ, harfi harfine.
            Hiçbiri uymuyorsa "Yok".
         4. otoCozum: Sorun vatandaşın KENDİ başına hemen deneyebileceği basit bir sorunsa (ör. modemi yeniden başlatma,

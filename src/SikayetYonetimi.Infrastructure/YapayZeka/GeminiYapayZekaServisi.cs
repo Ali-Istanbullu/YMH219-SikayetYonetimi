@@ -73,7 +73,8 @@ internal sealed class GeminiYapayZekaServisi(HttpClient istemci, IOptions<YapayZ
         {
             systemInstruction = new { parts = new[] { new { text = talimat } } },
             contents = new[] { new { role = "user", parts = new[] { new { text = istem } } } },
-            generationConfig = new { responseMimeType = "application/json", responseJsonSchema = sema },
+            // temperature 0: ayni metne ayni sonuc (duygu tutarli olsun). Yeni modeller yok sayar.
+            generationConfig = new { temperature = 0, responseMimeType = "application/json", responseJsonSchema = sema },
         };
         using var istek = new HttpRequestMessage(HttpMethod.Post,
             $"v1beta/models/{Uri.EscapeDataString(model)}:generateContent") { Content = JsonContent.Create(govde) };
