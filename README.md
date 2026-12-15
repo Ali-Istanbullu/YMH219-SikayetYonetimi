@@ -66,12 +66,15 @@ Web sitesi, örnek verilerle (yerel geliştirme ortamı; canlı sitede aynı ara
 - uygun departman seçilir (sadece kurumun departman listesinden; uydurma ad gelirse kullanılmaz, admin atar);
 - vatandaşın kendi çözebileceği basit sorunlarda oto-çözüm önerilir ("Çözdü" / "Çözmedi"; cevap yoksa 3 gün sonra departmana).
 - Çalışanın taslak cevabı kurumsal dile çevrilir (çalışan görüp onaylar).
+- Vatandaş yapay zekâyı kullanmadan gönderirse de departmanı yapay zekâ sessizce seçer; metin değişmez, öncelik Normal
+  kalır, oto-çözüm önerilmez, **hak düşmez** (en çok 10 sn beklenir).
+- Öncelik sadece kurum içi sıralama içindir; vatandaşa gösterilmez.
 
 Yapay zekâya **sadece maskelenmiş metin** gider (TC no, telefon, e-posta, IBAN → `[TELEFON_1]` gibi yer tutucular;
 cevapta geri açılır). Şikayet metni modele talimat değil veri olarak verilir; cevap JSON şemasına uymak zorunda ve
 ayrıca doğrulanır. Gerçek denemede (15.12.2026) kızgın ve yazım hatalı bir şikayet 5 sn'de düzeltildi, **Kızgın** ve
 **Teknik Destek** bulundu, `[TELEFON_1]` korundu. Gemini çalışmazsa (kota, ağ, geçersiz cevap) şikayet yapay zekâsız alınır, **hak düşmez**,
-"Yönlendirilmemiş" kuyruğuna gider. Sağlayıcı ayardan değişir (`YapayZeka:Saglayici` = `Gemini` | `Yok`).
+departman bulunamazsa "Yönlendirilmemiş" kuyruğuna gider. Sağlayıcı ayardan değişir (`YapayZeka:Saglayici` = `Gemini` | `Yok`).
 
 ## Güvenlik
 

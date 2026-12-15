@@ -13,6 +13,7 @@ internal sealed class SikayetOlusturIsleyici(
     IYapayZekaKullanimDeposu kullanimlar,
     IIslemBirimi islemBirimi,
     ICanliBildirim canliBildirim,
+    OtomatikYonlendirici yonlendirici,
     ISaat saat) : IRequestHandler<SikayetOlusturKomutu, Guid>
 {
     public async Task<Guid> Handle(SikayetOlusturKomutu komut, CancellationToken iptal)
@@ -30,7 +31,10 @@ internal sealed class SikayetOlusturIsleyici(
         }
         else
         {
-            sikayet = Sikayet.Olustur(kullanici.KullaniciId, komut.Baslik, komut.Metin, komut.Metin, yapayZeka: null, simdi);
+            // Yapay zekasiz: departmani yapay zeka sessizce secer (hak dusmez); bulamazsa Yonlendirilmemis.
+            Guid? departmanId = await yonlendirici.DepartmanBulAsync(komut.Metin, iptal);
+            sikayet = Sikayet.Olustur(kullanici.KullaniciId, komut.Baslik, komut.Metin, komut.Metin, yapayZeka: null, simdi,
+                departmanId);
         }
 
         sikayetler.Ekle(sikayet);

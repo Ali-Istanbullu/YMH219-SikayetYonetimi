@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using SikayetYonetimi.Application.Maskeleme;
 using SikayetYonetimi.Application.Ortak;
+using SikayetYonetimi.Application.Sikayetler;
 
 namespace SikayetYonetimi.Application;
 
@@ -19,6 +20,7 @@ public static class BagimlilikKaydi
         });
         servisler.AddValidatorsFromAssembly(typeof(BagimlilikKaydi).Assembly, includeInternalTypes: true);
         servisler.AddSingleton(KisiselVeriMaskeleyici.Varsayilan());
+        servisler.AddScoped<OtomatikYonlendirici>();
         return servisler;
     }
 }

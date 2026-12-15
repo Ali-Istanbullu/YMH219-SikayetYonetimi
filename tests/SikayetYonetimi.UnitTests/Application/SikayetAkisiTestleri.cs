@@ -146,6 +146,40 @@ public sealed class SikayetAkisiTestleri
         Assert.AreEqual(id, _o.CanliBildirim.YonlendirilmemisBildirimleri.Single());
     }
 
+    [TestMethod]
+    public async Task Olustur_AnalizsizAmaYapayZekaDepartmanBuldu_Departmanda_OncelikNormal_HakDusmez()
+    {
+        // Ali karari 15.12: yapay zekasiz gonderimde yapay zeka sessizce SADECE departmani secer.
+        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi("degistirilmis metin", Duygu.Kizgin, "teknik destek", "modemi kapat ac");
+
+        Guid id = await _o.Gonder(new SikayetOlusturKomutu("İnternet", "İnternetim kopuyor, beni 0532 123 45 67 den arayın", null));
+
+        Sikayet s = _o.Sikayetler.Kayitlar.Single();
+        Assert.AreEqual(SikayetDurumu.Departmanda, s.Durum);
+        Assert.AreEqual(_teknik.Id, s.DepartmanId);
+        Assert.AreEqual(Oncelik.Normal, s.Oncelik);                                     // duygu kullanilmaz
+        Assert.IsNull(s.OtoCozumMetni);                                                // oto-cozum kullanilmaz
+        Assert.AreEqual("İnternetim kopuyor, beni 0532 123 45 67 den arayın", s.Metin);   // metin degismez
+        Assert.IsFalse(s.YapayZekaKullanildi);
+        Assert.AreEqual("İnternetim kopuyor, beni [TELEFON_1] den arayın", _o.YapayZeka.SonGelenMetin);   // maskeli gider
+        Assert.IsEmpty(_o.Kullanimlar.Kayitlar);                                       // hak dusmez
+        Assert.AreEqual((_teknik.Id, id), _o.CanliBildirim.DepartmanBildirimleri.Single());
+    }
+
+    [TestMethod]
+    [DataRow(true, null)]
+    [DataRow(false, "Uydurma Birim")]
+    public async Task Olustur_AnalizsizYapayZekaCalismaz_YaDaUydurursa_Yonlendirilmemis(bool calismiyor, string? departman)
+    {
+        _o.YapayZeka.Calismiyor = calismiyor;
+        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi(metin, Duygu.Notr, departman, null);
+
+        await _o.Gonder(new SikayetOlusturKomutu("Başlık", "metin", null));
+
+        Assert.AreEqual(SikayetDurumu.Yonlendirilmemis, _o.Sikayetler.Kayitlar.Single().Durum);
+        Assert.IsNull(_o.Sikayetler.Kayitlar.Single().DepartmanId);
+    }
+
     // ---------------- Yetki ----------------
 
     [TestMethod]
@@ -169,6 +203,7 @@ public sealed class SikayetAkisiTestleri
     {
         _o.YapayZeka.Analiz = _ => new YapayZekaAnalizi("x", Duygu.Notr, "Teknik Destek", null);
         await _o.Gonder(new SikayetOlusturKomutu("Teknik", "metin", (await _o.Gonder(new SikayetAnalizEtKomutu("x"))).AnalizId));
+        _o.YapayZeka.Calismiyor = true;   // yapay zekasiz gonderimler yonlendirilemesin
         await _o.Gonder(new SikayetOlusturKomutu("Yönlendirilmemiş", "metin", null));
         _o.Kullanici.Ol(Guid.CreateVersion7(), KullaniciRolu.Vatandas);
         await _o.Gonder(new SikayetOlusturKomutu("Başka vatandaş", "metin", null));
@@ -389,6 +424,7 @@ public sealed class SikayetAkisiTestleri
         _o.Saat.Ilerlet(TimeSpan.FromHours(6));
         await _o.Gonder(new NihaiCozumYazKomutu(nihai, "Çözüldü"));
         Vatandas();
+        _o.YapayZeka.Calismiyor = true;   // yapay zekasiz gonderim yonlendirilemesin
         await _o.Gonder(new SikayetOlusturKomutu("Açık", "metin", null));
 
         Admin();

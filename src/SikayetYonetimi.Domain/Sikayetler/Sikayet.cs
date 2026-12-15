@@ -60,15 +60,18 @@ public sealed class Sikayet : Varlik
     public IReadOnlyList<Ek> Ekler => _ekler;
     public IReadOnlyList<SikayetHareketi> Hareketler => _hareketler;
 
-    // yapayZeka null: yapay zeka kullanilmadi (gunluk hak bitti ya da servis calismiyor). Sikayet yine alinir.
+    // yapayZeka null: vatandas yapay zekayi kullanmadi (istemedi, hakki bitti ya da servis calismiyor). Sikayet yine
+    // alinir, oncelik Normal. otomatikDepartmanId: yapay zekanin sadece departman icin sessizce sectigi departman
+    // (Ali karari 15.12); yoksa Yonlendirilmemis (admin atar).
     public static Sikayet Olustur(Guid vatandasId, string baslik, string orijinalMetin, string onaylananMetin,
-        YapayZekaSonucu? yapayZeka, DateTimeOffset zaman)
+        YapayZekaSonucu? yapayZeka, DateTimeOffset zaman, Guid? otomatikDepartmanId = null)
     {
         var sikayet = new Sikayet(vatandasId, baslik, orijinalMetin, onaylananMetin, zaman);
         if (yapayZeka is null)
         {
             sikayet.Oncelik = Oncelik.Normal;
-            sikayet.Durum = SikayetDurumu.Yonlendirilmemis;
+            sikayet.DepartmanId = otomatikDepartmanId;
+            sikayet.Durum = otomatikDepartmanId is null ? SikayetDurumu.Yonlendirilmemis : SikayetDurumu.Departmanda;
         }
         else
         {
