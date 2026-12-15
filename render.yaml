@@ -30,6 +30,12 @@ services:
         sync: false
       - key: Brevo__GonderenAdres
         sync: false
+      # Yapay zeka: Google Gemini (Ali karari 15.12). Anahtar Google AI Studio'dan; panelde girilir, repoya girmez.
+      # Saglayici Gemini iken anahtar yoksa sunucu acilmaz (baslangic dogrulamasi): ONCE anahtari panele gir.
+      - key: YapayZeka__Saglayici
+        value: Gemini
+      - key: YapayZeka__ApiAnahtari
+        sync: false
       # Ilk admin hesabi (sadece veritabaninda hic admin yokken kullanilir).
       - key: KurucuAdmin__Eposta
         sync: false

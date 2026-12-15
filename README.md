@@ -60,10 +60,18 @@ Web sitesi, örnek verilerle (yerel geliştirme ortamı; canlı sitede aynı ara
 - Arka plan işleri: çözülmüş biletler ve ekleri 90 gün sonra silinir (açıklar silinmez); oto-çözüm 3 gün kontrolü.
 - Kişisel veri maskeleme (TC no, telefon, e-posta, IBAN) yapay zekâya gitmeden önce.
 
-**Yapay zekâ:** sağlayıcıdan bağımsız arayüz (`IYapayZekaServisi`) ve kota (kayan 24 saatte 3 hak) hazır; metin
-düzeltme, duygu/öncelik, departman önerisi ve oto-çözüm bu arayüzün arkasına gelir. **Sağlayıcı henüz seçilmedi**:
-canlıda `YapayZeka:Saglayici = Yok`. Şikayetler yapay zekâsız alınır, normal öncelikle "Yönlendirilmemiş" kuyruğuna
-düşer, admin departmana atar. Sağlayıcı seçilince sadece ayar + anahtar eklenir.
+**Yapay zekâ (Google Gemini, `gemini-3.5-flash-lite`; yoğunlukta yedek `gemini-3.8-flash`)** — vatandaş "Yapay zekâ ile düzenle" derse, kayan 24 saatte 3 hak:
+- metnin yazım ve dilbilgisi hataları düzeltilir (anlam değişmez), vatandaş görüp onaylar ya da değiştirir;
+- duygu belirlenir; **Kızgın** şikayet **Yüksek öncelik** alır;
+- uygun departman seçilir (sadece kurumun departman listesinden; uydurma ad gelirse kullanılmaz, admin atar);
+- vatandaşın kendi çözebileceği basit sorunlarda oto-çözüm önerilir ("Çözdü" / "Çözmedi"; cevap yoksa 3 gün sonra departmana).
+- Çalışanın taslak cevabı kurumsal dile çevrilir (çalışan görüp onaylar).
+
+Yapay zekâya **sadece maskelenmiş metin** gider (TC no, telefon, e-posta, IBAN → `[TELEFON_1]` gibi yer tutucular;
+cevapta geri açılır). Şikayet metni modele talimat değil veri olarak verilir; cevap JSON şemasına uymak zorunda ve
+ayrıca doğrulanır. Gerçek denemede (15.12.2026) kızgın ve yazım hatalı bir şikayet 5 sn'de düzeltildi, **Kızgın** ve
+**Teknik Destek** bulundu, `[TELEFON_1]` korundu. Gemini çalışmazsa (kota, ağ, geçersiz cevap) şikayet yapay zekâsız alınır, **hak düşmez**,
+"Yönlendirilmemiş" kuyruğuna gider. Sağlayıcı ayardan değişir (`YapayZeka:Saglayici` = `Gemini` | `Yok`).
 
 ## Güvenlik
 
@@ -78,6 +86,8 @@ düşer, admin departmana atar. Sağlayıcı seçilince sadece ayar + anahtar ek
 | Masaüstü oturumu | Windows DPAPI ile şifreli (`%LocalAppData%\SikayetYonetimi\oturum.dat`) |
 
 ## Teknolojiler
+
+**Yapay zekâ:** Google Gemini API (REST, `generateContent`, JSON şemalı cevap), sağlayıcıdan bağımsız `IYapayZekaServisi`.
 
 **Sunucu:** .NET 10, ASP.NET Core Web API (Controller, `/api/v1`, Türkçe ASCII adresler), Clean Architecture,
 CQRS + MediatR 15.0.0, FluentValidation 12.2.0, EF Core 10.0.15 + Npgsql 10.0.4 (PostgreSQL 18), ASP.NET Core Identity,
@@ -161,7 +171,8 @@ dotnet run --project src/SikayetYonetimi.Desktop
 | `Brevo__GonderenAdres` | Brevo'da doğrulanmış gönderen adres |
 | `KurucuAdmin__Eposta`, `KurucuAdmin__Sifre` | İlk admin (sadece veritabanında hiç admin yokken kullanılır) |
 | `Jwt__Anahtar` | Render üretir |
-| `Mail__Saglayici` | `Brevo` (render.yaml'da sabit) |
+| `YapayZeka__ApiAnahtari` | Google AI Studio'dan Gemini API anahtarı |
+| `Mail__Saglayici`, `YapayZeka__Saglayici` | `Brevo`, `Gemini` (render.yaml'da sabit) |
 
 `main`'e push edilip CI yeşil olunca Render yeni sürümü kendisi kurar.
 
@@ -169,8 +180,8 @@ dotnet run --project src/SikayetYonetimi.Desktop
 
 | Proje | Ne test ediliyor | Sayı |
 |---|---|---|
-| `SikayetYonetimi.UnitTests` | Domain kuralları, Application işleyicileri (gerçek MediatR hattı, sahte depolar), maskeleme, dosya imzası, bağlantı metni, mail (Brevo isteği, anahtarın loga sızmaması), masaüstü görünüm modelleri ve API istemcisi | 120 |
-| `SikayetYonetimi.SmokeTests` | Gerçek API + gerçek PostgreSQL 18 ve Mailpit (Testcontainers): kayıt → mail → doğrulama → şikayet → ek; çalışan açma → canlı bildirim → nihai çözüm maili; yetki (401/403/404), güvenlik başlıkları, istek sınırı, web sunumu, masaüstü istemcisi | 20 |
+| `SikayetYonetimi.UnitTests` | Domain kuralları, Application işleyicileri (gerçek MediatR hattı, sahte depolar), maskeleme, dosya imzası, bağlantı metni, mail (Brevo isteği, anahtarın loga sızmaması), Gemini (istek, JSON şeması, geçersiz/engellenen cevap, kota), masaüstü görünüm modelleri ve API istemcisi | 138 |
+| `SikayetYonetimi.SmokeTests` | Gerçek API + gerçek PostgreSQL 18 ve Mailpit (Testcontainers): kayıt → mail → doğrulama → şikayet → ek; çalışan açma → canlı bildirim → nihai çözüm maili; yetki (401/403/404), güvenlik başlıkları, istek sınırı, web sunumu, masaüstü istemcisi. Ayrıca gerçek Gemini'ye 2 test (sadece `GEMINI_TEST_ANAHTARI` varsa) | 20 + 2 |
 | `SikayetYonetimi.PerformanceTests` | Giriş, şikayet oluşturma, dolu veritabanında admin listesi, eşzamanlı istekler | 4 |
 | `web` (Vitest) | Form doğrulama kuralları, sunucu hata mesajları, API istemcisi (oturum yenileme), giriş sayfası | 23 |
 | `web/e2e` (Playwright) | Gerçek tarayıcıda uçtan uca (API + compose çalışırken, geliştirici bilgisayarında) | 4 |
@@ -200,7 +211,10 @@ cd web; npm test
 - **Mail:** Render ücretsiz planı SMTP portlarını engellediği için Brevo HTTP API kullanılıyor (günde 300 mail).
   Kendi alan adımız yok; mailler Gmail adresinden gittiği için (DKIM/DMARC imzası yok) **spam klasörüne düşebilir**.
   Brevo API anahtarı 90 gün hiç kullanılmazsa geçersiz olur.
-- **Yapay zekâ sağlayıcısı seçilmedi:** yapay zekâ özellikleri kapalı, şikayetler yapay zekâsız işleniyor.
+- **Gemini ücretsiz katmanı:** dakika ve gün başına istek sınırı düşük (değerler Google AI Studio'da görünür); dolunca
+  şikayet yapay zekâsız alınır. Google'ın şartlarına göre ücretsiz kullanımda gönderilen içerik ürün geliştirmede
+  kullanılabiliyor ve insan değerlendiriciler okuyabiliyor; bu yüzden kişisel veriler gönderilmeden maskeleniyor.
+  Gerçek kullanımda ücretli katman gerekir.
 - **DevExpress:** masaüstü uygulaması DevExpress WinForms bileşenlerinin **deneme (trial / evaluation) sürümüyle**
   derlenmiştir. DevExpress'in öğrenci lisansı yok; deneme sürümü ticari dağıtım için değildir.
 - Ekler veritabanında tutuluyor (küçük ölçek için; büyürse nesne depolamaya taşınmalı).
