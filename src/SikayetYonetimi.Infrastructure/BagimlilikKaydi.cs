@@ -134,8 +134,19 @@ public static class BagimlilikKaydi
             case "Yok":
                 servisler.AddSingleton<IYapayZekaServisi, KapaliYapayZekaServisi>();
                 break;
+            case "Gemini":
+                servisler.AddOptions<YapayZekaAyarlari>()
+                    .Validate(y => !string.IsNullOrWhiteSpace(y.ApiAnahtari), "YapayZeka:ApiAnahtari ayarlanmamis (Gemini).")
+                    .ValidateOnStart();
+                servisler.AddHttpClient<IYapayZekaServisi, GeminiYapayZekaServisi>((kapsam, istemci) =>
+                {
+                    YapayZekaAyarlari y = kapsam.GetRequiredService<Microsoft.Extensions.Options.IOptions<YapayZekaAyarlari>>().Value;
+                    istemci.BaseAddress = y.AdresTabani;
+                    istemci.Timeout = TimeSpan.FromSeconds(y.ZamanAsimiSaniye);
+                });
+                break;
             default:
-                throw new InvalidOperationException($"YapayZeka:Saglayici bilinmiyor: '{saglayici}'. Gecerli degerler: Yok.");
+                throw new InvalidOperationException($"YapayZeka:Saglayici bilinmiyor: '{saglayici}'. Gecerli degerler: Yok, Gemini.");
         }
     }
 }
