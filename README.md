@@ -66,8 +66,8 @@ Web sitesi, örnek verilerle (yerel geliştirme ortamı; canlı sitede aynı ara
 - uygun departman seçilir (sadece kurumun departman listesinden; uydurma ad gelirse kullanılmaz, admin atar);
 - vatandaşın kendi çözebileceği basit sorunlarda oto-çözüm önerilir ("Çözdü" / "Çözmedi"; cevap yoksa 3 gün sonra departmana).
 - Çalışanın taslak cevabı kurumsal dile çevrilir (çalışan görüp onaylar).
-- Vatandaş yapay zekâyı kullanmadan gönderirse de departmanı yapay zekâ sessizce seçer; metin değişmez, öncelik Normal
-  kalır, oto-çözüm önerilmez, **hak düşmez** (en çok 10 sn beklenir).
+- Vatandaş yapay zekâyı kullanmadan gönderirse de departmanı ve önceliği (kızgınsa Yüksek) yapay zekâ sessizce bulur;
+  metin değişmez, oto-çözüm önerilmez, **hak düşmez** (en çok 10 sn beklenir).
 - Öncelik sadece kurum içi sıralama içindir; vatandaşa gösterilmez.
 
 Yapay zekâya **sadece maskelenmiş metin** gider (TC no, telefon, e-posta, IBAN → `[TELEFON_1]` gibi yer tutucular;

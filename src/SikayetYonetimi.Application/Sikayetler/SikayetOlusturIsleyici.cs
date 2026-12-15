@@ -31,10 +31,10 @@ internal sealed class SikayetOlusturIsleyici(
         }
         else
         {
-            // Yapay zekasiz: departmani yapay zeka sessizce secer (hak dusmez); bulamazsa Yonlendirilmemis.
-            Guid? departmanId = await yonlendirici.DepartmanBulAsync(komut.Metin, iptal);
+            // Yapay zekasiz: departmani ve onceligi yapay zeka sessizce bulur (hak dusmez); bulamazsa Yonlendirilmemis, Normal.
+            OtomatikSiniflama? otomatik = await yonlendirici.SiniflaAsync(komut.Metin, iptal);
             sikayet = Sikayet.Olustur(kullanici.KullaniciId, komut.Baslik, komut.Metin, komut.Metin, yapayZeka: null, simdi,
-                departmanId);
+                otomatik);
         }
 
         sikayetler.Ekle(sikayet);

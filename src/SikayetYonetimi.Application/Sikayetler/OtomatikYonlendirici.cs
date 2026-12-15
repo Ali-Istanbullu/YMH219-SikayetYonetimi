@@ -3,12 +3,14 @@ using SikayetYonetimi.Application.Depolar;
 using SikayetYonetimi.Application.Maskeleme;
 using SikayetYonetimi.Application.YapayZeka;
 using SikayetYonetimi.Domain.Departmanlar;
+using SikayetYonetimi.Domain.Sikayetler;
 
 namespace SikayetYonetimi.Application.Sikayetler;
 
-// Vatandas yapay zekayi KULLANMADAN gonderdiginde departmani sessizce yapay zekaya sectirir (Ali karari 15.12).
-// Vatandasin hakki dusmez, metni degismez, oncelik/oto-cozum kullanilmaz: SADECE departman. Metin yine maskeli gider.
-// Yapay zeka calismazsa, cevap vermezse (en cok 10 sn) ya da listede olmayan bir departman derse null: Yonlendirilmemis.
+// Vatandas yapay zekayi KULLANMADAN gonderdiginde departmani ve duyguyu (-> oncelik) sessizce yapay zekaya buldurur
+// (Ali kararlari 15.12). Vatandasin hakki dusmez, metni degismez, oto-cozum kullanilmaz. Metin yine maskeli gider.
+// Yapay zeka calismazsa ya da cevap vermezse (en cok 10 sn) null: Yonlendirilmemis, Normal. Listede olmayan departman
+// derse departman bos kalir (Yonlendirilmemis) ama duygu kullanilir.
 internal sealed class OtomatikYonlendirici(
     IYapayZekaServisi yapayZeka,
     IDepartmanDeposu departmanlar,
@@ -17,21 +19,18 @@ internal sealed class OtomatikYonlendirici(
 {
     public static readonly TimeSpan EnUzunSure = TimeSpan.FromSeconds(10);
 
-    public async Task<Guid?> DepartmanBulAsync(string metin, CancellationToken iptal)
+    public async Task<OtomatikSiniflama?> SiniflaAsync(string metin, CancellationToken iptal)
     {
         IReadOnlyList<Departman> aktifler = await departmanlar.ListeleAsync(sadeceAktif: true, iptal);
-        if (aktifler.Count == 0)
-        {
-            return null;
-        }
         using var sinir = CancellationTokenSource.CreateLinkedTokenSource(iptal);
         sinir.CancelAfter(EnUzunSure);
         try
         {
             YapayZekaAnalizi analiz = await yapayZeka.SikayetiAnalizEtAsync(maskeleyici.Maskele(metin.Trim()).Metin,
                 aktifler.Select(d => d.Ad).ToList(), sinir.Token);
-            return aktifler.FirstOrDefault(d =>
+            Guid? departmanId = aktifler.FirstOrDefault(d =>
                 string.Equals(d.Ad, analiz.DepartmanAdi?.Trim(), StringComparison.CurrentCultureIgnoreCase))?.Id;
+            return new OtomatikSiniflama(departmanId, analiz.Duygu);
         }
         catch (YapayZekaKullanilamiyorHatasi hata)
         {

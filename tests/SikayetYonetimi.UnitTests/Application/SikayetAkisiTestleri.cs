@@ -147,9 +147,9 @@ public sealed class SikayetAkisiTestleri
     }
 
     [TestMethod]
-    public async Task Olustur_AnalizsizAmaYapayZekaDepartmanBuldu_Departmanda_OncelikNormal_HakDusmez()
+    public async Task Olustur_AnalizsizAmaYapayZekaBuldu_Departmanda_KizginsaYuksek_HakDusmez()
     {
-        // Ali karari 15.12: yapay zekasiz gonderimde yapay zeka sessizce SADECE departmani secer.
+        // Ali kararlari 15.12: yapay zekasiz gonderimde yapay zeka sessizce departmani ve onceligi bulur.
         _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi("degistirilmis metin", Duygu.Kizgin, "teknik destek", "modemi kapat ac");
 
         Guid id = await _o.Gonder(new SikayetOlusturKomutu("İnternet", "İnternetim kopuyor, beni 0532 123 45 67 den arayın", null));
@@ -157,7 +157,8 @@ public sealed class SikayetAkisiTestleri
         Sikayet s = _o.Sikayetler.Kayitlar.Single();
         Assert.AreEqual(SikayetDurumu.Departmanda, s.Durum);
         Assert.AreEqual(_teknik.Id, s.DepartmanId);
-        Assert.AreEqual(Oncelik.Normal, s.Oncelik);                                     // duygu kullanilmaz
+        Assert.AreEqual(Duygu.Kizgin, s.Duygu);
+        Assert.AreEqual(Oncelik.Yuksek, s.Oncelik);
         Assert.IsNull(s.OtoCozumMetni);                                                // oto-cozum kullanilmaz
         Assert.AreEqual("İnternetim kopuyor, beni 0532 123 45 67 den arayın", s.Metin);   // metin degismez
         Assert.IsFalse(s.YapayZekaKullanildi);
@@ -167,17 +168,30 @@ public sealed class SikayetAkisiTestleri
     }
 
     [TestMethod]
-    [DataRow(true, null)]
-    [DataRow(false, "Uydurma Birim")]
-    public async Task Olustur_AnalizsizYapayZekaCalismaz_YaDaUydurursa_Yonlendirilmemis(bool calismiyor, string? departman)
+    public async Task Olustur_AnalizsizYapayZekaCalismazsa_Yonlendirilmemis_Normal()
     {
-        _o.YapayZeka.Calismiyor = calismiyor;
-        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi(metin, Duygu.Notr, departman, null);
+        _o.YapayZeka.Calismiyor = true;
 
         await _o.Gonder(new SikayetOlusturKomutu("Başlık", "metin", null));
 
-        Assert.AreEqual(SikayetDurumu.Yonlendirilmemis, _o.Sikayetler.Kayitlar.Single().Durum);
-        Assert.IsNull(_o.Sikayetler.Kayitlar.Single().DepartmanId);
+        Sikayet s = _o.Sikayetler.Kayitlar.Single();
+        Assert.AreEqual(SikayetDurumu.Yonlendirilmemis, s.Durum);
+        Assert.IsNull(s.DepartmanId);
+        Assert.IsNull(s.Duygu);
+        Assert.AreEqual(Oncelik.Normal, s.Oncelik);
+    }
+
+    [TestMethod]
+    public async Task Olustur_AnalizsizYapayZekaDepartmanUydurursa_Yonlendirilmemis_AmaOncelikKullanilir()
+    {
+        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi(metin, Duygu.Kizgin, "Uydurma Birim", null);
+
+        await _o.Gonder(new SikayetOlusturKomutu("Başlık", "metin", null));
+
+        Sikayet s = _o.Sikayetler.Kayitlar.Single();
+        Assert.AreEqual(SikayetDurumu.Yonlendirilmemis, s.Durum);
+        Assert.IsNull(s.DepartmanId);
+        Assert.AreEqual(Oncelik.Yuksek, s.Oncelik);
     }
 
     // ---------------- Yetki ----------------
