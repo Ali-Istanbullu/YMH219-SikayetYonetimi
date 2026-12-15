@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Performans testleri: gercek API (bellekte sunucu) + gercek PostgreSQL 18 ve Mailpit (Testcontainers, Docker gerekir).
+       Olculen: giris, sikayet olusturma, admin listesi (dolu veritabaninda) ve eszamanli istekler; medyan / p95 ciktiya
+       yazilir. Esikler olculerek kondu. CI'da build'i kirmaz (bulut sunucusunun hizi degisken).
+       Ag gecikmesi YOK (bellekte sunucu): bu sayilar sunucunun kendi isleme suresi; canli sitede Render <-> Neon ve
+       internet gecikmesi eklenir. Ortam/yardimcilar smoke testleriyle ortak (kopya yok). -->
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SikayetYonetimi.Api\SikayetYonetimi.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SikayetYonetimi.SmokeTests\Ortam.cs" Link="Ortak\Ortam.cs" />
+    <Compile Include="..\SikayetYonetimi.SmokeTests\ApiFabrikasi.cs" Link="Ortak\ApiFabrikasi.cs" />
+    <Compile Include="..\SikayetYonetimi.SmokeTests\Posta.cs" Link="Ortak\Posta.cs" />
+    <Compile Include="..\SikayetYonetimi.SmokeTests\Kontrol.cs" Link="Ortak\Kontrol.cs" />
+    <Compile Include="..\SikayetYonetimi.SmokeTests\Yardimci.cs" Link="Ortak\Yardimci.cs" />
+  </ItemGroup>
+
+</Project>

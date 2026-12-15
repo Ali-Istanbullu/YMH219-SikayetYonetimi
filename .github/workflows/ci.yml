@@ -49,6 +49,12 @@ jobs:
         if: ${{ !cancelled() && steps.derle.outcome == 'success' }}
         run: dotnet test tests/SikayetYonetimi.SmokeTests --no-build -c Release --logger "console;verbosity=normal"
 
+      # Bulut sunucusunun hizi degisken: performans testi kirmizi olsa da build kirilmaz, sonuc ciktida gorunur.
+      - name: Performans testleri (giris, sikayet, liste, eszamanli)
+        if: ${{ !cancelled() && steps.derle.outcome == 'success' }}
+        continue-on-error: true
+        run: dotnet test tests/SikayetYonetimi.PerformanceTests --no-build -c Release --logger "console;verbosity=detailed"
+
       - name: Web paketleri
         id: web
         if: ${{ !cancelled() }}
