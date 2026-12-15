@@ -32,6 +32,31 @@ public sealed class ApiIstemcisiTestleri
     }
 
     [TestMethod]
+    public async Task Istekten_sonra_sunucu_degisebilir_istek_yeni_sunucuya_gider()
+    {
+        // Hata (15.12): yanlis adresle bir deneme sonrasi adres duzeltilince HttpClient.BaseAddress patliyordu.
+        var adresler = new List<Uri>();
+        using var api = new ApiIstemcisi(new AdresKaydedici(adresler));
+        api.SunucuyuAyarla(new Uri("https://localhost:7180"));
+        await Assert.ThrowsExactlyAsync<ApiHatasi>(() => api.GirisYapAsync("a@b.com", "x"));
+
+        api.SunucuyuAyarla(new Uri("https://sikayet.test"));
+        await Assert.ThrowsExactlyAsync<ApiHatasi>(() => api.GirisYapAsync("a@b.com", "x"));
+
+        CollectionAssert.AreEqual(new[] { new Uri("https://localhost:7180/api/v1/kimlik/giris"), new Uri("https://sikayet.test/api/v1/kimlik/giris") },
+            adresler);
+    }
+
+    private sealed class AdresKaydedici(List<Uri> adresler) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage istek, CancellationToken iptal)
+        {
+            adresler.Add(istek.RequestUri!);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+        }
+    }
+
+    [TestMethod]
     public async Task Sure_dolunca_yenilenir_istek_tekrarlanir_yeni_anahtar_bildirilir()
     {
         OturumDto? bildirilen = null;

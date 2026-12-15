@@ -24,6 +24,9 @@ public sealed class ApiIstemcisi : IDisposable
     private readonly HttpClient _http;
     private readonly SemaphoreSlim _yenilemeKilidi = new(1, 1);
     private OturumDto? _oturum;
+    // HttpClient.BaseAddress ilk istekten sonra degistirilemez; kullanici adresi duzeltip tekrar denediginde
+    // patliyordu. Taban adres burada tutulur, her istek mutlak adresle gider.
+    private Uri? _apiTabani;
 
     public ApiIstemcisi(HttpMessageHandler isleyici)
     {
@@ -44,7 +47,7 @@ public sealed class ApiIstemcisi : IDisposable
             throw new ArgumentException("Sunucu adresi http:// ya da https:// ile başlamalı.", nameof(adres));
         }
         SunucuAdresi = new Uri(adres.GetLeftPart(UriPartial.Authority) + "/");
-        _http.BaseAddress = new Uri(SunucuAdresi, "api/v1/");
+        _apiTabani = new Uri(SunucuAdresi, "api/v1/");
     }
 
     // ---------------- Kimlik ----------------
@@ -173,7 +176,7 @@ public sealed class ApiIstemcisi : IDisposable
     // Istek her denemede yeniden olusturulur (HttpRequestMessage tekrar gonderilemez).
     private async Task<HttpResponseMessage> IstekAsync(Func<HttpRequestMessage> istekUret, CancellationToken iptal, bool yenilemeDenenmesin)
     {
-        if (_http.BaseAddress is null)
+        if (_apiTabani is null)
         {
             throw new InvalidOperationException("Sunucu adresi ayarlanmadan istek yapildi.");   // bug
         }
@@ -206,6 +209,10 @@ public sealed class ApiIstemcisi : IDisposable
     {
         using (istek)
         {
+            if (istek.RequestUri is { IsAbsoluteUri: false } goreli)
+            {
+                istek.RequestUri = new Uri(_apiTabani!, goreli);
+            }
             if (erisimAnahtari is not null)
             {
                 istek.Headers.Authorization = new AuthenticationHeaderValue("Bearer", erisimAnahtari);
