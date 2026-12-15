@@ -18,7 +18,7 @@ type Form = z.infer<typeof sema>
 
 // Akis (Ali karari): metin yazilir -> "Yapay zeka ile duzenle" (1 hak) -> duzeltilmis metin gosterilir, vatandas
 // isterse duzeltir ve onaylar. Hak yoksa ya da yapay zeka calismiyorsa sikayet yapay zekasiz gonderilir
-// (departmani ve onceligi sunucuda yapay zeka sessizce bulur, hak dusmez; bulamazsa Yonlendirilmemis kuyruguna duser). Kisisel bilgiler (TC, telefon, e-posta, IBAN) yapay zekaya gitmeden maskelenir.
+// (departmani, onceligi ve oto-cozumu sunucuda yapay zeka sessizce bulur, hak dusmez; bulamazsa Yonlendirilmemis kuyruguna duser). Kisisel bilgiler (TC, telefon, e-posta, IBAN) yapay zekaya gitmeden maskelenir.
 export function YeniSikayetSayfasi() {
   const git = useNavigate()
   const sorgular = useQueryClient()

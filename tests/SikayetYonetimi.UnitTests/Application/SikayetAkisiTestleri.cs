@@ -150,7 +150,7 @@ public sealed class SikayetAkisiTestleri
     public async Task Olustur_AnalizsizAmaYapayZekaBuldu_Departmanda_KizginsaYuksek_HakDusmez()
     {
         // Ali kararlari 15.12: yapay zekasiz gonderimde yapay zeka sessizce departmani ve onceligi bulur.
-        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi("degistirilmis metin", Duygu.Kizgin, "teknik destek", "modemi kapat ac");
+        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi("degistirilmis metin", Duygu.Kizgin, "teknik destek", null);
 
         Guid id = await _o.Gonder(new SikayetOlusturKomutu("İnternet", "İnternetim kopuyor, beni 0532 123 45 67 den arayın", null));
 
@@ -159,12 +159,29 @@ public sealed class SikayetAkisiTestleri
         Assert.AreEqual(_teknik.Id, s.DepartmanId);
         Assert.AreEqual(Duygu.Kizgin, s.Duygu);
         Assert.AreEqual(Oncelik.Yuksek, s.Oncelik);
-        Assert.IsNull(s.OtoCozumMetni);                                                // oto-cozum kullanilmaz
         Assert.AreEqual("İnternetim kopuyor, beni 0532 123 45 67 den arayın", s.Metin);   // metin degismez
         Assert.IsFalse(s.YapayZekaKullanildi);
         Assert.AreEqual("İnternetim kopuyor, beni [TELEFON_1] den arayın", _o.YapayZeka.SonGelenMetin);   // maskeli gider
         Assert.IsEmpty(_o.Kullanimlar.Kayitlar);                                       // hak dusmez
         Assert.AreEqual((_teknik.Id, id), _o.CanliBildirim.DepartmanBildirimleri.Single());
+    }
+
+    [TestMethod]
+    public async Task Olustur_AnalizsizBasitSorun_OtoCozumBekler_KisiselVeriGeriAcilir_CozmediDeyinceDepartmana()
+    {
+        _o.YapayZeka.Analiz = metin => new YapayZekaAnalizi(metin, Duygu.Notr, "Teknik Destek", "Modemi kapatıp açın; olmazsa [TELEFON_1] aranır.");
+
+        Guid id = await _o.Gonder(new SikayetOlusturKomutu("İnternet", "İnternet yok, numaram 0532 123 45 67", null));
+
+        Sikayet s = _o.Sikayetler.Kayitlar.Single();
+        Assert.AreEqual(SikayetDurumu.OtoCozumBekliyor, s.Durum);
+        Assert.AreEqual("Modemi kapatıp açın; olmazsa 0532 123 45 67 aranır.", s.OtoCozumMetni);
+        Assert.IsFalse(s.YapayZekaKullanildi);
+        Assert.IsEmpty(_o.Kullanimlar.Kayitlar);
+
+        await _o.Gonder(new OtoCozumCevaplaKomutu(id, Cozdu: false));
+        Assert.AreEqual(SikayetDurumu.Departmanda, s.Durum);
+        Assert.AreEqual(_teknik.Id, s.DepartmanId);
     }
 
     [TestMethod]

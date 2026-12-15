@@ -61,37 +61,44 @@ public sealed class Sikayet : Varlik
     public IReadOnlyList<SikayetHareketi> Hareketler => _hareketler;
 
     // yapayZeka null: vatandas yapay zekayi kullanmadi (istemedi, hakki bitti ya da servis calismiyor). Sikayet yine
-    // alinir. otomatik: yapay zekanin sessizce buldugu departman + duygu/oncelik (Ali kararlari 15.12); yoksa ya da
-    // departman bulunamadiysa Yonlendirilmemis (admin atar), oncelik bulunamadiysa Normal.
+    // alinir. otomatik: yapay zekanin sessizce buldugu departman, duygu/oncelik ve oto-cozum (Ali kararlari 15.12);
+    // yoksa Yonlendirilmemis (admin atar) ve Normal.
     public static Sikayet Olustur(Guid vatandasId, string baslik, string orijinalMetin, string onaylananMetin,
         YapayZekaSonucu? yapayZeka, DateTimeOffset zaman, OtomatikSiniflama? otomatik = null)
     {
         var sikayet = new Sikayet(vatandasId, baslik, orijinalMetin, onaylananMetin, zaman);
-        if (yapayZeka is null)
+        if (yapayZeka is not null)
         {
-            sikayet.Duygu = otomatik?.Duygu;
-            sikayet.Oncelik = otomatik?.Oncelik ?? Oncelik.Normal;
-            sikayet.DepartmanId = otomatik?.DepartmanId;
-            sikayet.Durum = sikayet.DepartmanId is null ? SikayetDurumu.Yonlendirilmemis : SikayetDurumu.Departmanda;
+            sikayet.YapayZekaKullanildi = true;
+            sikayet.Siniflandir(yapayZeka.Duygu, yapayZeka.Oncelik, yapayZeka.OnerilenDepartmanId,
+                yapayZeka.OtoCozumVar ? yapayZeka.OtoCozum : null);
+        }
+        else if (otomatik is not null)
+        {
+            sikayet.Siniflandir(otomatik.Duygu, otomatik.Oncelik, otomatik.DepartmanId, otomatik.OtoCozumVar ? otomatik.OtoCozum : null);
         }
         else
         {
-            sikayet.YapayZekaKullanildi = true;
-            sikayet.Duygu = yapayZeka.Duygu;
-            sikayet.Oncelik = yapayZeka.Oncelik;
-            sikayet.DepartmanId = yapayZeka.OnerilenDepartmanId;
-            if (yapayZeka.OtoCozumVar)
-            {
-                sikayet.OtoCozumMetni = Kontrol.Metin(yapayZeka.OtoCozum, "Otomatik çözüm", OtoCozumEnFazla);
-                sikayet.Durum = SikayetDurumu.OtoCozumBekliyor;
-            }
-            else
-            {
-                sikayet.Durum = sikayet.DepartmanId is null ? SikayetDurumu.Yonlendirilmemis : SikayetDurumu.Departmanda;
-            }
+            sikayet.Siniflandir(null, Oncelik.Normal, null, null);
         }
         sikayet.HareketEkle(HareketTuru.Olusturuldu, vatandasId, null, sikayet.DepartmanId, null, zaman);
         return sikayet;
+    }
+
+    private void Siniflandir(Duygu? duygu, Oncelik oncelik, Guid? departmanId, string? otoCozum)
+    {
+        Duygu = duygu;
+        Oncelik = oncelik;
+        DepartmanId = departmanId;
+        if (otoCozum is not null)
+        {
+            OtoCozumMetni = Kontrol.Metin(otoCozum, "Otomatik çözüm", OtoCozumEnFazla);
+            Durum = SikayetDurumu.OtoCozumBekliyor;
+        }
+        else
+        {
+            Durum = DepartmanId is null ? SikayetDurumu.Yonlendirilmemis : SikayetDurumu.Departmanda;
+        }
     }
 
     // ---------------- Oto-cozum (vatandas) ----------------

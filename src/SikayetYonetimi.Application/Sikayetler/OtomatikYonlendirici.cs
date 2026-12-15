@@ -7,8 +7,9 @@ using SikayetYonetimi.Domain.Sikayetler;
 
 namespace SikayetYonetimi.Application.Sikayetler;
 
-// Vatandas yapay zekayi KULLANMADAN gonderdiginde departmani ve duyguyu (-> oncelik) sessizce yapay zekaya buldurur
-// (Ali kararlari 15.12). Vatandasin hakki dusmez, metni degismez, oto-cozum kullanilmaz. Metin yine maskeli gider.
+// Vatandas yapay zekayi KULLANMADAN gonderdiginde departmani, duyguyu (-> oncelik) ve basit sorunlarda oto-cozumu
+// sessizce yapay zekaya buldurur (Ali kararlari 15.12). Vatandasin hakki dusmez, metni degismez. Metin maskeli gider,
+// oto-cozumdeki yer tutucular geri acilir.
 // Yapay zeka calismazsa ya da cevap vermezse (en cok 10 sn) null: Yonlendirilmemis, Normal. Listede olmayan departman
 // derse departman bos kalir (Yonlendirilmemis) ama duygu kullanilir.
 internal sealed class OtomatikYonlendirici(
@@ -26,11 +27,13 @@ internal sealed class OtomatikYonlendirici(
         sinir.CancelAfter(EnUzunSure);
         try
         {
-            YapayZekaAnalizi analiz = await yapayZeka.SikayetiAnalizEtAsync(maskeleyici.Maskele(metin.Trim()).Metin,
+            MaskeliMetin maskeli = maskeleyici.Maskele(metin.Trim());
+            YapayZekaAnalizi analiz = await yapayZeka.SikayetiAnalizEtAsync(maskeli.Metin,
                 aktifler.Select(d => d.Ad).ToList(), sinir.Token);
             Guid? departmanId = aktifler.FirstOrDefault(d =>
                 string.Equals(d.Ad, analiz.DepartmanAdi?.Trim(), StringComparison.CurrentCultureIgnoreCase))?.Id;
-            return new OtomatikSiniflama(departmanId, analiz.Duygu);
+            string? otoCozum = string.IsNullOrWhiteSpace(analiz.OtoCozum) ? null : maskeli.GeriAc(analiz.OtoCozum);
+            return new OtomatikSiniflama(departmanId, analiz.Duygu, otoCozum);
         }
         catch (YapayZekaKullanilamiyorHatasi hata)
         {
