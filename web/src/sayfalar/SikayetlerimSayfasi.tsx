@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularProgress, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link as RouterLink, useSearchParams } from 'react-router'
 import { SAYFA_BOYUTU, sikayetApi } from '../api/sikayetler'
@@ -56,7 +56,6 @@ export function SikayetlerimSayfasi() {
             <CardContent>
               <Stack direction="row" spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
                 <Typography variant="subtitle1" sx={{ flexGrow: 1, fontWeight: 600 }}>{s.baslik}</Typography>
-                {s.oncelik === 'Yuksek' && <Chip size="small" color="error" variant="outlined" label="Yüksek öncelik" />}
                 <DurumEtiketi durum={s.durum} />
               </Stack>
               <Typography variant="body2" color="text.secondary">

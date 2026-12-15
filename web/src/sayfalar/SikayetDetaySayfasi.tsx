@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import {
-  Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider, Link, List, ListItem, ListItemText, Paper,
+  Alert, Box, Button, Card, CardContent, CircularProgress, Divider, Link, List, ListItem, ListItemText, Paper,
   Stack, TextField, Typography,
 } from '@mui/material'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
@@ -9,7 +9,7 @@ import { Link as RouterLink, useLocation, useParams } from 'react-router'
 import { sikayetApi } from '../api/sikayetler'
 import type { EkDto, SikayetDetayDto } from '../api/tipler'
 import { DurumEtiketi } from '../bilesenler/DurumEtiketi'
-import { hareketAdlari, oncelikAdlari, tarih } from '../ortak/etiketler'
+import { hareketAdlari, tarih } from '../ortak/etiketler'
 import { EK_EN_FAZLA_SAYI, ekHatasi, mesajMetni } from '../ortak/kurallar'
 import { hataMesaji } from '../ortak/sunucuHatalari'
 
@@ -29,7 +29,6 @@ export function SikayetDetaySayfasi() {
       {yeni && <Alert severity="success">Şikayetiniz alındı. İsterseniz aşağıdan dosya ekleyebilirsiniz.</Alert>}
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>{s.baslik}</Typography>
-        {s.oncelik === 'Yuksek' && <Chip size="small" color="error" variant="outlined" label={`${oncelikAdlari[s.oncelik]} öncelik`} />}
         <DurumEtiketi durum={s.durum} />
       </Stack>
       <Typography variant="body2" color="text.secondary">

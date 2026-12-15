@@ -18,7 +18,7 @@ type Form = z.infer<typeof sema>
 
 // Akis (Ali karari): metin yazilir -> "Yapay zeka ile duzenle" (1 hak) -> duzeltilmis metin gosterilir, vatandas
 // isterse duzeltir ve onaylar. Hak yoksa ya da yapay zeka calismiyorsa sikayet yapay zekasiz gonderilir
-// (Yonlendirilmemis kuyruguna duser). Kisisel bilgiler (TC, telefon, e-posta, IBAN) yapay zekaya gitmeden maskelenir.
+// (departmani sunucuda yapay zeka sessizce secer, hak dusmez; bulamazsa Yonlendirilmemis kuyruguna duser). Kisisel bilgiler (TC, telefon, e-posta, IBAN) yapay zekaya gitmeden maskelenir.
 export function YeniSikayetSayfasi() {
   const git = useNavigate()
   const sorgular = useQueryClient()
@@ -76,7 +76,7 @@ export function YeniSikayetSayfasi() {
     <Stack spacing={2}>
       <Typography variant="h5" component="h1">Yeni şikayet</Typography>
       <Alert severity="info" variant="outlined">
-        Yapay zekâ metninizi düzeltir, önceliğini ve ilgili departmanı belirler; basit sorunlarda hemen çözüm önerir.
+        Yapay zekâ metninizi düzeltir ve ilgili departmanı belirler; basit sorunlarda hemen çözüm önerir.
         TC kimlik no, telefon, e-posta ve IBAN yapay zekâya gönderilmeden gizlenir.
       </Alert>
       {hata && <Alert severity="error">{hata}</Alert>}
@@ -91,8 +91,8 @@ export function YeniSikayetSayfasi() {
           <Card variant="outlined">
             <CardContent>
               <Stack spacing={1}>
+                {/* Oncelik vatandasa gosterilmez (ic siralama; Ali karari 15.12), sadece calisan/admin gorur. */}
                 <Stack direction="row" spacing={1}>
-                  <Chip size="small" label={`Öncelik: ${analiz.oncelik === 'Yuksek' ? 'Yüksek' : 'Normal'}`} color={analiz.oncelik === 'Yuksek' ? 'error' : 'default'} />
                   <Chip size="small" label={`Departman: ${analiz.onerilenDepartmanAdi ?? 'belirlenemedi (yönetici atayacak)'}`} />
                 </Stack>
                 {analiz.otoCozum && (

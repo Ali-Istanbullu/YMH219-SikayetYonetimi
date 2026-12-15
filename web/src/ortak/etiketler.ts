@@ -15,8 +15,6 @@ export const durumRenkleri: Record<SikayetDurumu, 'warning' | 'info' | 'primary'
   Cozuldu: 'success',
 }
 
-export const oncelikAdlari: Record<string, string> = { Normal: 'Normal', Yuksek: 'Yüksek' }
-
 export const hareketAdlari: Record<string, string> = {
   Olusturuldu: 'Şikayet oluşturuldu',
   DepartmanaAtandi: 'Departmana atandı',
