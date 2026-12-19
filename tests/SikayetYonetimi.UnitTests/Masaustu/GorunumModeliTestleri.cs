@@ -189,4 +189,33 @@ public sealed class GorunumModeliTestleri
         CollectionAssert.AreEqual(new[] { "Yönlendirilmemiş yeni şikayet: Fatura", "Departmanınıza yeni şikayet: İnternet" }, gelenler);
         StringAssert.StartsWith(vm.Baslik, "Şikayet Yönetimi — Yönetici");
     }
+
+    // ---------------- Istatistik PDF raporu ----------------
+
+    [TestMethod]
+    public async Task Rapor_secilen_donemle_istenir_dosya_adi_doneme_gore()
+    {
+        await GirisAsync("Admin");
+        _sunucu.Cevap("GET /api/v1/istatistikler/rapor?baslangic=2026-12-01&bitis=2026-12-17", HttpStatusCode.OK, "pdf");
+        var vm = new IstatistikGorunumModeli(_api) { RaporBaslangic = new DateTime(2026, 12, 1, 15, 30, 0), RaporBitis = new DateTime(2026, 12, 17) };
+
+        byte[]? pdf = await vm.RaporIndirAsync();
+
+        Assert.IsNotNull(pdf);
+        Assert.AreEqual("sikayet-raporu-20261201-20261217.pdf", vm.RaporDosyaAdi);
+        Assert.IsNull(vm.Hata);
+    }
+
+    [TestMethod]
+    public async Task Rapor_sunucu_tarih_hatasi_verirse_ekranda_gorunur_dosya_yok()
+    {
+        await GirisAsync("Admin");
+        _sunucu.Cevap("GET /api/v1/istatistikler/rapor?baslangic=2026-12-10&bitis=2026-12-01", HttpStatusCode.BadRequest,
+            SahteSunucu.Problem("Girilen bilgilerde hata var.", null,
+                new() { ["Bitis"] = ["Bitiş tarihi başlangıç tarihinden önce olamaz."] }));
+        var vm = new IstatistikGorunumModeli(_api) { RaporBaslangic = new DateTime(2026, 12, 10), RaporBitis = new DateTime(2026, 12, 1) };
+
+        Assert.IsNull(await vm.RaporIndirAsync());
+        StringAssert.Contains(vm.Hata, "Bitiş tarihi başlangıç tarihinden önce olamaz.");
+    }
 }

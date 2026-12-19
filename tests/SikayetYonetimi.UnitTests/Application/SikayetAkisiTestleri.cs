@@ -2,6 +2,7 @@ using SikayetYonetimi.Application.ArkaPlan;
 using SikayetYonetimi.Application.Departmanlar;
 using SikayetYonetimi.Application.Istatistikler;
 using SikayetYonetimi.Application.Ortak;
+using SikayetYonetimi.Application.Raporlar;
 using SikayetYonetimi.Application.Sikayetler;
 using SikayetYonetimi.Application.YapayZeka;
 using SikayetYonetimi.Contracts.Istatistik;
@@ -442,6 +443,90 @@ public sealed class SikayetAkisiTestleri
 
         Assert.AreEqual(2, await _o.Gonder(new EskiAnalizTemizligiKomutu()));   // 2 gunden eski iki analiz
         Assert.IsEmpty(_o.Kullanimlar.Kayitlar);
+    }
+
+    // ---------------- PDF istatistik raporu (Ali karari 17.12) ----------------
+
+    [TestMethod]
+    public async Task Rapor_TurkiyeGunuIcindekiler_SayilarDepartmanVeListe()
+    {
+        // Saat 04.12 12:00 UTC = 15:00 TSI. Uc sikayet 04.12'de (biri oto-cozum, biri 6 saatte calisan cozdu, biri acik).
+        _o.YapayZeka.Analiz = _ => new YapayZekaAnalizi("x", Duygu.Kizgin, "Teknik Destek", "Öneri");
+        Guid oto = await _o.Gonder(new SikayetOlusturKomutu("Oto", "metin", (await _o.Gonder(new SikayetAnalizEtKomutu("x"))).AnalizId));
+        await _o.Gonder(new OtoCozumCevaplaKomutu(oto, Cozdu: true));
+        Guid nihai = await DepartmandaSikayetAc();
+        Calisan(_teknik);
+        _o.Saat.Ilerlet(TimeSpan.FromHours(6));
+        await _o.Gonder(new NihaiCozumYazKomutu(nihai, "Çözüldü"));
+        Vatandas();
+        _o.YapayZeka.Calismiyor = true;
+        await _o.Gonder(new SikayetOlusturKomutu("Açık", "metin", null));
+        // 04.12 21:30 UTC = 05.12 00:30 TSI: Turkiye'de ertesi gun, rapora GIRMEZ.
+        _o.Saat.Simdi = new DateTimeOffset(2026, 12, 4, 21, 30, 0, TimeSpan.Zero);
+        await _o.Gonder(new SikayetOlusturKomutu("Gece yarısından sonra", "metin", null));
+
+        Admin();
+        RaporDosyasi dosya = await _o.Gonder(new IstatistikRaporuSorgusu(new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 4)));
+
+        Assert.AreEqual("sikayet-raporu-20261204-20261204.pdf", dosya.DosyaAdi);
+        CollectionAssert.AreEqual("%PDF-sahte"u8.ToArray(), dosya.Icerik);
+        IstatistikRaporuVerisi v = _o.PdfUretici.SonVeri!;
+        Assert.AreEqual(3, v.ToplamSikayet);
+        Assert.AreEqual(2, v.Cozulen);
+        Assert.AreEqual(1, v.Acik);
+        Assert.AreEqual(1, v.Yonlendirilmemis);
+        Assert.AreEqual(1, v.OtoCozumleKapanan);
+        Assert.AreEqual(0.5, v.OtoCozumOrani);
+        Assert.AreEqual(3.0, v.OrtalamaCozumSaati);   // (0 + 6) / 2
+        Assert.AreEqual(new RaporDepartmanSatiri("Teknik Destek", 2, 0, 2, 3.0), v.Departmanlar.Single());
+        Assert.AreEqual("Açık", v.Sikayetler[0].Baslik);           // en yeni ustte
+        Assert.AreEqual("—", v.Sikayetler[0].Departman);
+        Assert.AreEqual(TimeSpan.FromHours(3), v.Sikayetler[0].Olusturma.Offset);   // TSI ile yazilir
+        Assert.IsFalse(v.ListeKesildi);
+        Assert.AreEqual(new DateTimeOffset(2026, 12, 5, 0, 30, 0, TimeSpan.FromHours(3)), v.UretilmeZamani);
+
+        RaporDosyasi ertesiGun = await _o.Gonder(new IstatistikRaporuSorgusu(new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 5)));
+        Assert.AreEqual("Gece yarısından sonra", _o.PdfUretici.SonVeri!.Sikayetler.Single().Baslik);
+        Assert.IsNotNull(ertesiGun);
+    }
+
+    [TestMethod]
+    public async Task Rapor_BosDonem_SifirlarVeBosListe()
+    {
+        Admin();
+
+        await _o.Gonder(new IstatistikRaporuSorgusu(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31)));
+
+        IstatistikRaporuVerisi v = _o.PdfUretici.SonVeri!;
+        Assert.AreEqual(0, v.ToplamSikayet);
+        Assert.AreEqual(0, v.OtoCozumOrani);
+        Assert.IsNull(v.OrtalamaCozumSaati);
+        Assert.IsEmpty(v.Departmanlar);
+        Assert.IsEmpty(v.Sikayetler);
+    }
+
+    [TestMethod]
+    [DataRow(2026, 12, 10, 2026, 12, 9, "Bitiş tarihi başlangıç tarihinden önce olamaz.")]
+    [DataRow(2025, 1, 1, 2026, 12, 31, "Rapor aralığı en fazla 366 gün olabilir.")]
+    public async Task Rapor_GecersizAralik_DogrulamaHatasi_PdfUretilmez(int y1, int a1, int g1, int y2, int a2, int g2, string beklenen)
+    {
+        Admin();
+
+        DogrulamaHatasi hata = await Assert.ThrowsExactlyAsync<DogrulamaHatasi>(() =>
+            _o.Gonder(new IstatistikRaporuSorgusu(new DateOnly(y1, a1, g1), new DateOnly(y2, a2, g2))));
+
+        CollectionAssert.Contains(hata.AlanHatalari.Values.SelectMany(m => m).ToArray(), beklenen);
+        Assert.IsNull(_o.PdfUretici.SonVeri);
+    }
+
+    [TestMethod]
+    public async Task Rapor_AdminDegilse_Yetkisiz()
+    {
+        Calisan(_teknik);
+
+        await Assert.ThrowsExactlyAsync<YetkisizIslemHatasi>(() =>
+            _o.Gonder(new IstatistikRaporuSorgusu(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31))));
+        Assert.IsNull(_o.PdfUretici.SonVeri);
     }
 
     [TestMethod]

@@ -29,6 +29,7 @@ public sealed class GuvenlikTestleri
 
         await Kontrol.ProblemAsync(await a.GetAsync("/api/v1/calisanlar"), HttpStatusCode.Forbidden);
         await Kontrol.ProblemAsync(await a.GetAsync("/api/v1/istatistikler"), HttpStatusCode.Forbidden);
+        await Kontrol.ProblemAsync(await a.GetAsync("/api/v1/istatistikler/rapor?baslangic=2026-01-01&bitis=2026-01-31"), HttpStatusCode.Forbidden);
 
         HttpResponseMessage olustur = await a.PostAsJsonAsync("/api/v1/sikayetler", new SikayetOlusturIstegi("Gizli şikayet", "Sadece ben görebilmeliyim.", null));
         Guid id = (await olustur.Content.ReadFromJsonAsync<OlusturulanKayitDto>())!.Id;
