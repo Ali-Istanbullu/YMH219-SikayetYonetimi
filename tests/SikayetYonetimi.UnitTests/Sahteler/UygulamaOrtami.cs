@@ -7,6 +7,7 @@ using SikayetYonetimi.Application.Dosyalar;
 using SikayetYonetimi.Application.Kimlik;
 using SikayetYonetimi.Application.Kullanicilar;
 using SikayetYonetimi.Application.Ortak;
+using SikayetYonetimi.Application.Raporlar;
 using SikayetYonetimi.Application.YapayZeka;
 
 namespace SikayetYonetimi.UnitTests.Sahteler;
@@ -34,6 +35,7 @@ public sealed class UygulamaOrtami : IDisposable
         servisler.AddSingleton<IDosyaDeposu>(Dosyalar);
         servisler.AddSingleton<IKullaniciBilgisi>(KullaniciBilgisi);
         servisler.AddSingleton<IKimlikServisi>(new SahteKimlikServisi());
+        servisler.AddSingleton<IPdfRaporUretici>(PdfUretici);
         _servisler = servisler.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 
@@ -48,6 +50,7 @@ public sealed class UygulamaOrtami : IDisposable
     public SahteCanliBildirim CanliBildirim { get; } = new();
     public SahteDosyaDeposu Dosyalar { get; } = new();
     public SahteKullaniciBilgisi KullaniciBilgisi { get; } = new();
+    public SahtePdfRaporUretici PdfUretici { get; } = new();
 
     public async Task<T> Gonder<T>(IRequest<T> istek)
     {

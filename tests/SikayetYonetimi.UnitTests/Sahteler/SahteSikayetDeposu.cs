@@ -45,4 +45,9 @@ public sealed class SahteSikayetDeposu : ISikayetDeposu
             .GroupBy(s => (s.DepartmanId, s.Durum, s.CozumSekli))
             .Select(g => new SikayetSayimi(g.Key.DepartmanId, g.Key.Durum, g.Key.CozumSekli, g.Count(),
                 g.Sum(s => s.CozumZamani is { } c ? (c - s.OlusturmaZamani).TotalHours : 0)))]);
+
+    public Task<IReadOnlyList<RaporKaydi>> RaporKayitlariniGetirAsync(DateTimeOffset baslangic, DateTimeOffset bitis, CancellationToken iptal) =>
+        Task.FromResult<IReadOnlyList<RaporKaydi>>([.. Kayitlar
+            .Where(s => s.OlusturmaZamani >= baslangic && s.OlusturmaZamani < bitis)
+            .Select(s => new RaporKaydi(s.Baslik, s.DepartmanId, s.Durum, s.Oncelik, s.CozumSekli, s.OlusturmaZamani, s.CozumZamani))]);
 }

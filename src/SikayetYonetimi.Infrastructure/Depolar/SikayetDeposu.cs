@@ -61,6 +61,18 @@ internal sealed class SikayetDeposu(UygulamaVeritabani vt) : ISikayetDeposu
 
     // Sayimlar veritabaninda gruplanir. Cozum sureleri icin sadece cozulmus sikayetlerin iki zamani okunup bellekte
     // toplanir: saglayiciya ozel tarih fonksiyonu gerekmez (cozulmusler 90 gun sonra silindigi icin sayi sinirli).
+    // Npgsql timestamptz parametrelerini sadece UTC kabul eder: aralik UTC'ye cevrilir.
+    public async Task<IReadOnlyList<RaporKaydi>> RaporKayitlariniGetirAsync(DateTimeOffset baslangic, DateTimeOffset bitis,
+        CancellationToken iptal)
+    {
+        DateTimeOffset bas = baslangic.ToUniversalTime();
+        DateTimeOffset son = bitis.ToUniversalTime();
+        return await vt.Sikayetler.AsNoTracking()
+            .Where(s => s.OlusturmaZamani >= bas && s.OlusturmaZamani < son)
+            .Select(s => new RaporKaydi(s.Baslik, s.DepartmanId, s.Durum, s.Oncelik, s.CozumSekli, s.OlusturmaZamani, s.CozumZamani))
+            .ToListAsync(iptal);
+    }
+
     public async Task<IReadOnlyList<SikayetSayimi>> SayimlariGetirAsync(CancellationToken iptal)
     {
         var gruplar = await vt.Sikayetler.AsNoTracking()

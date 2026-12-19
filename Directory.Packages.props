@@ -17,6 +17,8 @@
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
     <PackageVersion Include="MailKit" Version="5.0.0" />
+    <!-- PDF istatistik raporu (Ali karari 17.12). Community lisansi: yillik geliri 1M$ altindaki kurum/kisi icin ucretsiz. -->
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
     <!-- Api -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />

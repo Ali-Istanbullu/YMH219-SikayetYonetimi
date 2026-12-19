@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Dis dunya: veritabani (EF Core + PostgreSQL), kimlik (ASP.NET Core Identity + JWT), mail (MailKit SMTP ya da Brevo HTTP API), dosya deposu,
-       yapay zeka saglayicilari, arka plan servisleri. Application'daki arayuzleri uygular. -->
+       yapay zeka saglayicilari, PDF rapor (QuestPDF), arka plan servisleri. Application'daki arayuzleri uygular. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="QuestPDF" />
   </ItemGroup>
 
   <ItemGroup>

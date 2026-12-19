@@ -11,12 +11,14 @@ using SikayetYonetimi.Application.Dosyalar;
 using SikayetYonetimi.Application.Kimlik;
 using SikayetYonetimi.Application.Kullanicilar;
 using SikayetYonetimi.Application.Ortak;
+using SikayetYonetimi.Application.Raporlar;
 using SikayetYonetimi.Application.YapayZeka;
 using SikayetYonetimi.Infrastructure.ArkaPlan;
 using SikayetYonetimi.Infrastructure.Depolar;
 using SikayetYonetimi.Infrastructure.Dosyalar;
 using SikayetYonetimi.Infrastructure.Kimlik;
 using SikayetYonetimi.Infrastructure.Mail;
+using SikayetYonetimi.Infrastructure.Raporlar;
 using SikayetYonetimi.Infrastructure.Tohumlama;
 using SikayetYonetimi.Infrastructure.Veritabani;
 using SikayetYonetimi.Infrastructure.YapayZeka;
@@ -48,6 +50,7 @@ public static class BagimlilikKaydi
 
         // Ekler ve Data Protection anahtarlari veritabaninda (sunucu diski kalici degil; Ali karari 05.12).
         servisler.AddScoped<IDosyaDeposu, VeritabaniDosyaDeposu>();
+        servisler.AddSingleton<IPdfRaporUretici, QuestPdfRaporUretici>();
         servisler.AddDataProtection().SetApplicationName("SikayetYonetimi");
         servisler.AddOptions<KeyManagementOptions>()
             .Configure<IServiceScopeFactory>((o, kapsamlar) => o.XmlRepository = new VeritabaniAnahtarDeposu(kapsamlar));
