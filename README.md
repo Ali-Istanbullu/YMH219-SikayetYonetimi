@@ -54,6 +54,10 @@ Web sitesi, örnek verilerle (yerel geliştirme ortamı; canlı sitede aynı ara
 **Admin (aynı masaüstü uygulaması, role göre ekran)**
 - Çalışan yönetimi (açılan çalışana "şifreni belirle" maili gider; şifreyi kimse görmez), departman yönetimi.
 - Bütün biletler, "Yönlendirilmemiş" kuyruğu, departmana atama/aktarma, istatistik grafikleri (DevExpress).
+- **PDF istatistik raporu:** dönem seçilir (en çok 366 gün, Türkiye saatiyle iki gün de dahil). Raporda o dönemde
+  oluşturulan şikayetlerin sayıları (toplam, çözülen, açık, yönlendirilmemiş, yüksek öncelikli), oto-çözüm oranı,
+  ortalama çözüm süresi, departman tablosu ve şikayet listesi (en çok 2.000 satır) var. PDF sunucuda üretilir
+  (`GET /api/v1/istatistikler/rapor?baslangic=2026-12-01&bitis=2026-12-31`, sadece admin).
 
 **Sunucu**
 - İlk açılışta kurucu admin ve örnek departmanlar oluşur.
@@ -95,6 +99,7 @@ departman bulunamazsa "Yönlendirilmemiş" kuyruğuna gider. Sağlayıcı ayarda
 **Sunucu:** .NET 10, ASP.NET Core Web API (Controller, `/api/v1`, Türkçe ASCII adresler), Clean Architecture,
 CQRS + MediatR 15.0.0, FluentValidation 12.2.0, EF Core 10.0.15 + Npgsql 10.0.4 (PostgreSQL 18), ASP.NET Core Identity,
 JWT, SignalR, Serilog.AspNetCore 10.0.0, MailKit 5.0.0 (SMTP, geliştirmede) / Brevo HTTP API (sunucuda),
+QuestPDF 2026.9.2 (PDF rapor; Community lisansı, yazı tipi Lato paketin içinde),
 OpenAPI + Scalar 3.4.3 (sadece geliştirmede), Data Protection (anahtarlar veritabanında).
 
 **Web:** React 19, TypeScript 5.9, Vite 7, MUI 9, React Router 8, TanStack Query 5, React Hook Form + Zod 4,
@@ -183,8 +188,8 @@ dotnet run --project src/SikayetYonetimi.Desktop
 
 | Proje | Ne test ediliyor | Sayı |
 |---|---|---|
-| `SikayetYonetimi.UnitTests` | Domain kuralları, Application işleyicileri (gerçek MediatR hattı, sahte depolar), maskeleme, dosya imzası, bağlantı metni, mail (Brevo isteği, anahtarın loga sızmaması), Gemini (istek, JSON şeması, geçersiz/engellenen cevap, kota), masaüstü görünüm modelleri ve API istemcisi | 138 |
-| `SikayetYonetimi.SmokeTests` | Gerçek API + gerçek PostgreSQL 18 ve Mailpit (Testcontainers): kayıt → mail → doğrulama → şikayet → ek; çalışan açma → canlı bildirim → nihai çözüm maili; yetki (401/403/404), güvenlik başlıkları, istek sınırı, web sunumu, masaüstü istemcisi. Ayrıca gerçek Gemini'ye 2 test (sadece `GEMINI_TEST_ANAHTARI` varsa) | 20 + 2 |
+| `SikayetYonetimi.UnitTests` | Domain kuralları, Application işleyicileri (gerçek MediatR hattı, sahte depolar), maskeleme, dosya imzası, bağlantı metni, mail (Brevo isteği, anahtarın loga sızmaması), Gemini (istek, JSON şeması, geçersiz/engellenen cevap, kota), masaüstü görünüm modelleri ve API istemcisi, PDF rapor (veri, tarih sınırı, yetki, gerçek QuestPDF çıktısı) | 159 |
+| `SikayetYonetimi.SmokeTests` | Gerçek API + gerçek PostgreSQL 18 ve Mailpit (Testcontainers): kayıt → mail → doğrulama → şikayet → ek; çalışan açma → canlı bildirim → nihai çözüm maili; yetki (401/403/404), güvenlik başlıkları, istek sınırı, web sunumu, masaüstü istemcisi, PDF rapor indirme. Ayrıca gerçek Gemini'ye 2 test (sadece `GEMINI_TEST_ANAHTARI` varsa) | 22 + 2 |
 | `SikayetYonetimi.PerformanceTests` | Giriş, şikayet oluşturma, dolu veritabanında admin listesi, eşzamanlı istekler | 4 |
 | `web` (Vitest) | Form doğrulama kuralları, sunucu hata mesajları, API istemcisi (oturum yenileme), giriş sayfası | 23 |
 | `web/e2e` (Playwright) | Gerçek tarayıcıda uçtan uca (API + compose çalışırken, geliştirici bilgisayarında) | 4 |
