@@ -26,4 +26,21 @@ public sealed class IstatistikGorunumModeli(ApiIstemcisi api) : GorunumModeli
     }
 
     public Task<bool> YukleAsync() => CalistirAsync(async () => Istatistik = await api.IstatistikAsync());
+
+    // ---- PDF rapor (Ali karari 17.12): varsayilan donem bu ayin basindan bugune ----
+    private DateTime _raporBaslangic = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime _raporBitis = DateTime.Today;
+
+    public DateTime RaporBaslangic { get => _raporBaslangic; set => Ayarla(ref _raporBaslangic, value.Date); }
+    public DateTime RaporBitis { get => _raporBitis; set => Ayarla(ref _raporBitis, value.Date); }
+
+    public string RaporDosyaAdi => $"sikayet-raporu-{RaporBaslangic:yyyyMMdd}-{RaporBitis:yyyyMMdd}.pdf";
+
+    // Sunucu PDF'i uretir; tarih hatalari (bitis once, 366 gunden uzun) sunucudan Hata'ya gelir. Basarisizsa null.
+    public async Task<byte[]?> RaporIndirAsync()
+    {
+        byte[]? pdf = null;
+        return await CalistirAsync(async () => pdf = await api.IstatistikRaporuAsync(
+            DateOnly.FromDateTime(RaporBaslangic), DateOnly.FromDateTime(RaporBitis))) ? pdf : null;
+    }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -144,6 +145,15 @@ public sealed class ApiIstemcisi : IDisposable
 
     public Task<IstatistikDto> IstatistikAsync(CancellationToken iptal = default) =>
         GonderAsync<IstatistikDto>(HttpMethod.Get, "istatistikler", null, iptal);
+
+    // Tarih aralikli PDF istatistik raporu (sunucuda uretilir). Tarihler kulturden bagimsiz yyyy-MM-dd gider.
+    public async Task<byte[]> IstatistikRaporuAsync(DateOnly baslangic, DateOnly bitis, CancellationToken iptal = default)
+    {
+        string yol = $"istatistikler/rapor?baslangic={baslangic.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" +
+                     $"&bitis={bitis.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+        using HttpResponseMessage cevap = await IstekAsync(() => new HttpRequestMessage(HttpMethod.Get, yol), iptal, false);
+        return await cevap.Content.ReadAsByteArrayAsync(iptal);
+    }
 
     // SignalR baglanirken (ve yeniden baglanirken) kullanilir: anahtarin suresi bitmek uzereyse once yenilenir.
     public async Task<string?> GecerliErisimAnahtariAsync(CancellationToken iptal = default)

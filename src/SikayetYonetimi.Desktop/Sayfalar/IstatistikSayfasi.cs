@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DevExpress.Utils.MVVM;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
@@ -7,7 +8,7 @@ using SikayetYonetimi.Desktop.Core.GorunumModelleri;
 namespace SikayetYonetimi.Desktop.Sayfalar;
 
 // Admin istatistigi: departman basina acik/cozulen (cubuk), cozumlerin otomatik/calisan dagilimi (pasta),
-// departman basina ortalama cozum suresi (tablo).
+// departman basina ortalama cozum suresi (tablo); ustte tarih aralikli PDF rapor indirme.
 public sealed class IstatistikSayfasi : XtraUserControl
 {
     public IstatistikSayfasi(IstatistikGorunumModeli vm)
@@ -16,6 +17,36 @@ public sealed class IstatistikSayfasi : XtraUserControl
             Appearance = { Font = new Font("Segoe UI", 11f) } };
         var hata = new LabelControl { Dock = DockStyle.Top, Padding = new Padding(10, 0, 10, 0), Appearance = { ForeColor = Color.Firebrick } };
         var yenile = new SimpleButton { Text = "Yenile", Dock = DockStyle.Top };
+
+        // ---- PDF rapor satiri: donem secilir, sunucu PDF'i uretir, kullanici kaydedecegi yeri secer ----
+        var raporSatiri = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6, 4, 6, 4) };
+        var baslangic = new DateEdit { Width = 120, EditValue = vm.RaporBaslangic };
+        var bitis = new DateEdit { Width = 120, EditValue = vm.RaporBitis };
+        var raporIndir = new SimpleButton { Text = "PDF rapor indir", Width = 140 };
+        raporSatiri.Controls.AddRange([
+            new LabelControl { Text = "Rapor dönemi:", Padding = new Padding(0, 6, 4, 0) }, baslangic,
+            new LabelControl { Text = "–", Padding = new Padding(4, 6, 4, 0) }, bitis, raporIndir]);
+        baslangic.EditValueChanged += (_, _) => { if (baslangic.EditValue is DateTime t) vm.RaporBaslangic = t; };
+        bitis.EditValueChanged += (_, _) => { if (bitis.EditValue is DateTime t) vm.RaporBitis = t; };
+        raporIndir.Click += async (_, _) =>
+        {
+            using var kaydet = new SaveFileDialog { FileName = vm.RaporDosyaAdi, Filter = "PDF dosyası (*.pdf)|*.pdf", Title = "Raporu kaydet" };
+            if (kaydet.ShowDialog(this) != DialogResult.OK || await vm.RaporIndirAsync() is not { } pdf) return;
+            try
+            {
+                await File.WriteAllBytesAsync(kaydet.FileName, pdf);
+            }
+            catch (Exception hata) when (hata is IOException or UnauthorizedAccessException)
+            {
+                XtraMessageBox.Show(this, $"Dosya kaydedilemedi: {hata.Message}", "Rapor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (XtraMessageBox.Show(this, "Rapor kaydedildi. Şimdi açılsın mı?", "Rapor", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                Process.Start(new ProcessStartInfo(kaydet.FileName) { UseShellExecute = true });
+            }
+        };
 
         var cubuk = new ChartControl { Dock = DockStyle.Fill };
         var acik = new Series("Açık", ViewType.Bar);
@@ -40,6 +71,7 @@ public sealed class IstatistikSayfasi : XtraUserControl
         Controls.Add(pasta);
         Controls.Add(sureler);
         Controls.Add(yenile);
+        Controls.Add(raporSatiri);
         Controls.Add(hata);
         Controls.Add(ozet);
 
