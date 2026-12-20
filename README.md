@@ -97,7 +97,7 @@ departman bulunamazsa "Yönlendirilmemiş" kuyruğuna gider. Sağlayıcı ayarda
 **Yapay zekâ:** Google Gemini API (REST, `generateContent`, JSON şemalı cevap), sağlayıcıdan bağımsız `IYapayZekaServisi`.
 
 **Sunucu:** .NET 10, ASP.NET Core Web API (Controller, `/api/v1`, Türkçe ASCII adresler), Clean Architecture,
-CQRS + MediatR 15.0.0, FluentValidation 12.2.0, EF Core 10.0.15 + Npgsql 10.0.4 (PostgreSQL 18), ASP.NET Core Identity,
+CQRS + MediatR 15.0.0, FluentValidation 12.2.0, EF Core 10.0.16 + Npgsql 10.0.4 (PostgreSQL 18), ASP.NET Core Identity,
 JWT, SignalR, Serilog.AspNetCore 10.0.0, MailKit 5.0.0 (SMTP, geliştirmede) / Brevo HTTP API (sunucuda),
 QuestPDF 2026.9.2 (PDF rapor; Community lisansı, yazı tipi Lato paketin içinde),
 OpenAPI + Scalar 3.4.3 (sadece geliştirmede), Data Protection (anahtarlar veritabanında).
