@@ -136,7 +136,7 @@ Bağımlılık hep içe doğru: Api, Infrastructure → Application → Domain. 
 
 ### Masaüstü (çalışan ve admin)
 
-[Releases](https://github.com/Ali-Istanbullu/YMH219-SikayetYonetimi/releases) sayfasından `SikayetYonetimi-Kurulum-1.1.0.exe`
+[Releases](https://github.com/Ali-Istanbullu/YMH219-SikayetYonetimi/releases) sayfasından `SikayetYonetimi-Kurulum-1.1.1.exe`
 (37,8 MB) indirilip çalıştırılır. .NET 10 Desktop Runtime yoksa kurulum onu indirip sessizce kurar.
 Girişte **sunucu adresi:** `https://sikayet-yonetimi.onrender.com`. Windows 10/11 x64.
 

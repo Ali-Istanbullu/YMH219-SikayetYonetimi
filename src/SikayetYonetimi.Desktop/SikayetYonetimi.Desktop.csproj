@@ -8,7 +8,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SikayetYonetimi</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>Şikayet Yönetimi</Product>
     <!-- Sadece Turkce kaynak klasorleri yayinlanir (de, ja, ru ... gelmesin). -->
     <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>

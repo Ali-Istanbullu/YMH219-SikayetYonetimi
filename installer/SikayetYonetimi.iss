@@ -5,7 +5,7 @@
 ;  Elle:
 ;    dotnet publish src/SikayetYonetimi.Desktop -c Release -r win-x64 --self-contained false -o publish/SikayetYonetimi
 ;    ISCC.exe installer\SikayetYonetimi.iss
-;  Cikti: installer\Output\SikayetYonetimi-Kurulum-1.1.0.exe
+;  Cikti: installer\Output\SikayetYonetimi-Kurulum-1.1.1.exe
 ;
 ;  Gereksinim: .NET 10 Desktop Runtime (x64): yoksa indirilip sessizce kurulur; olmazsa kurulum hata verip durur.
 ;  Sunucu (API) bu kurulumda YOK: uygulama giris ekraninda sunucu adresini sorar.
@@ -16,7 +16,7 @@
 
 #define UygulamaAdi "SikayetYonetimi"
 #define GorunenAd "Şikayet Yönetimi"
-#define UygulamaSurumu "1.1.0"
+#define UygulamaSurumu "1.1.1"
 #define Yayinci "Ali İstanbullu"
 #define ExeAdi "SikayetYonetimi.exe"
 #define YayinKlasoru "..\publish\SikayetYonetimi"
