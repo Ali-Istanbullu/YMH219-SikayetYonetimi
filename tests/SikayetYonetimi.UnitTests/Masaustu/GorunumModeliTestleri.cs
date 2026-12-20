@@ -1,5 +1,6 @@
 using System.Net;
 using SikayetYonetimi.Contracts.Bildirimler;
+using SikayetYonetimi.Contracts.Istatistik;
 using SikayetYonetimi.Contracts.Sikayetler;
 using SikayetYonetimi.Desktop.Core.Api;
 using SikayetYonetimi.Desktop.Core.GorunumModelleri;
@@ -217,5 +218,26 @@ public sealed class GorunumModeliTestleri
 
         Assert.IsNull(await vm.RaporIndirAsync());
         StringAssert.Contains(vm.Hata, "Bitiş tarihi başlangıç tarihinden önce olamaz.");
+    }
+
+    // ---------------- Istatistik grafigi ----------------
+
+    [TestMethod]
+    [DataRow(0, 1)]
+    [DataRow(2, 1)]
+    [DataRow(8, 1)]
+    [DataRow(9, 2)]
+    [DataRow(100, 13)]
+    public async Task Eksen_adimi_tam_sayi_ve_en_cok_sekiz_cizgi(int enBuyuk, int beklenen)
+    {
+        await GirisAsync("Admin");
+        _sunucu.Cevap("GET /api/v1/istatistikler", HttpStatusCode.OK, new IstatistikDto(enBuyuk, 0, 0, 0, 0, 0,
+            [new DepartmanIstatistigiDto(Guid.NewGuid(), "Teknik Destek", enBuyuk, 0, null),
+             new DepartmanIstatistigiDto(Guid.NewGuid(), "Faturalandırma", 0, enBuyuk / 2, null)]));
+        var vm = new IstatistikGorunumModeli(_api);
+
+        Assert.IsTrue(await vm.YukleAsync());
+
+        Assert.AreEqual(beklenen, vm.EksenAdimi);
     }
 }

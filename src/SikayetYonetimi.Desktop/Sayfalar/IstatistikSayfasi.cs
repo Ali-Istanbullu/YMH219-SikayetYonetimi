@@ -22,7 +22,7 @@ public sealed class IstatistikSayfasi : XtraUserControl
         var raporSatiri = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6, 4, 6, 4) };
         var baslangic = new DateEdit { Width = 120, EditValue = vm.RaporBaslangic };
         var bitis = new DateEdit { Width = 120, EditValue = vm.RaporBitis };
-        var raporIndir = new SimpleButton { Text = "PDF rapor indir", Width = 140 };
+        var raporIndir = new SimpleButton { Text = "PDF rapor indir", AutoSize = true };
         raporSatiri.Controls.AddRange([
             new LabelControl { Text = "Rapor dönemi:", Padding = new Padding(0, 6, 4, 0) }, baslangic,
             new LabelControl { Text = "–", Padding = new Padding(4, 6, 4, 0) }, bitis, raporIndir]);
@@ -56,7 +56,8 @@ public sealed class IstatistikSayfasi : XtraUserControl
         cubuk.Legend.Visibility = DevExpress.Utils.DefaultBoolean.True;
 
         var pasta = new ChartControl { Dock = DockStyle.Right, Width = 380 };
-        var dagilim = new Series("Çözümler", ViewType.Pie) { LabelsVisibility = DevExpress.Utils.DefaultBoolean.True };
+        // Gosterge yuzde yerine adi gostersin ("%0,00" iki kez gorunuyordu).
+        var dagilim = new Series("Çözümler", ViewType.Pie) { LabelsVisibility = DevExpress.Utils.DefaultBoolean.True, LegendTextPattern = "{A}" };
         pasta.Series.Add(dagilim);
         pasta.Titles.Add(new ChartTitle { Text = "Çözülenler: otomatik / çalışan" });
 
@@ -66,6 +67,15 @@ public sealed class IstatistikSayfasi : XtraUserControl
             OptionsBehavior = { Editable = false }, OptionsView = { ShowGroupPanel = false }
         };
         sureler.MainView = sureGorunumu;
+        // Sutunlar elle: otomatik olusunca basliklar ozellik adlari oluyordu ("Acik", "Cozulen").
+        foreach ((string alan, string baslik) in new[]
+                 {
+                     ("Departman", "Departman"), ("Acik", "Açık"), ("Cozulen", "Çözülen"),
+                     ("OrtalamaCozumSaati", "Ort. çözüm süresi (saat)")
+                 })
+        {
+            sureGorunumu.Columns.AddVisible(alan, baslik);
+        }
 
         Controls.Add(cubuk);
         Controls.Add(pasta);
@@ -90,6 +100,7 @@ public sealed class IstatistikSayfasi : XtraUserControl
                 acik.Points.Add(new SeriesPoint(d.DepartmanAdi, d.Acik));
                 cozulen.Points.Add(new SeriesPoint(d.DepartmanAdi, d.Cozulen));
             }
+            TamSayiEkseni(cubuk, vm.EksenAdimi);
             dagilim.Points.Clear();
             foreach ((string ad, int adet) in vm.CozumDagilimi)
             {
@@ -102,5 +113,15 @@ public sealed class IstatistikSayfasi : XtraUserControl
         });
         yenile.Click += async (_, _) => await vm.YukleAsync();
         Load += async (_, _) => await vm.YukleAsync();
+    }
+
+    // Sikayet sayisi tam sayidir: eksen 0,3 / 0,6 gibi ondalik adim atmasin.
+    private static void TamSayiEkseni(ChartControl grafik, int adim)
+    {
+        if (grafik.Diagram is not XYDiagram diyagram) return;
+        NumericScaleOptions olcek = diyagram.AxisY.NumericScaleOptions;
+        olcek.AutoGrid = false;
+        olcek.GridAlignment = NumericGridAlignment.Ones;
+        olcek.GridSpacing = adim;
     }
 }

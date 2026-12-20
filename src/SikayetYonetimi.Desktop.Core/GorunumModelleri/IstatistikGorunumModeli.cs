@@ -25,6 +25,16 @@ public sealed class IstatistikGorunumModeli(ApiIstemcisi api) : GorunumModeli
         }
     }
 
+    // Cubuk grafigin dikey ekseninde cizgi araligi: sikayet sayisi tam sayi, adim en az 1 ve en cok ~8 cizgi.
+    public int EksenAdimi
+    {
+        get
+        {
+            int enBuyuk = Istatistik?.Departmanlar.Select(d => Math.Max(d.Acik, d.Cozulen)).DefaultIfEmpty(0).Max() ?? 0;
+            return Math.Max(1, (int)Math.Ceiling(enBuyuk / 8.0));
+        }
+    }
+
     public Task<bool> YukleAsync() => CalistirAsync(async () => Istatistik = await api.IstatistikAsync());
 
     // ---- PDF rapor (Ali karari 17.12): varsayilan donem bu ayin basindan bugune ----
