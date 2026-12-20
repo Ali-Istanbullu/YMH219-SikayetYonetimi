@@ -19,9 +19,10 @@ public sealed class DepartmanlarSayfasi : XtraUserControl
         gorunum.Columns.AddVisible(nameof(DepartmanDto.Aktif), "Aktif");
         tablo.DataSource = vm.Departmanlar;
 
-        var ekle = new SimpleButton { Text = "Yeni departman…" };
-        var adDegistir = new SimpleButton { Text = "Adını değiştir…" };
-        var aktiflik = new SimpleButton { Text = "Pasifleştir / aktifleştir" };
+        // AutoSize: sabit genislikte yazi kirpiliyordu.
+        var ekle = new SimpleButton { Text = "Yeni departman…", AutoSize = true };
+        var adDegistir = new SimpleButton { Text = "Adını değiştir…", AutoSize = true };
+        var aktiflik = new SimpleButton { Text = "Pasifleştir / aktifleştir", AutoSize = true };
         var hata = new LabelControl { Appearance = { ForeColor = Color.Firebrick }, AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 500 };
         var ust = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6) };
         ust.Controls.AddRange([ekle, adDegistir, aktiflik, hata]);

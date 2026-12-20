@@ -29,8 +29,9 @@ public sealed class CalisanlarSayfasi : XtraUserControl
         }
         tablo.DataSource = vm.Calisanlar;
 
-        var ekle = new SimpleButton { Text = "Yeni çalışan…" };
-        var duzenle = new SimpleButton { Text = "Departman / aktiflik…" };
+        // AutoSize: sabit genislikte yazi kirpiliyordu.
+        var ekle = new SimpleButton { Text = "Yeni çalışan…", AutoSize = true };
+        var duzenle = new SimpleButton { Text = "Departman / aktiflik…", AutoSize = true };
         var hata = new LabelControl { Appearance = { ForeColor = Color.Firebrick }, AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 600 };
         var ust = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6) };
         ust.Controls.AddRange([ekle, duzenle, hata]);
