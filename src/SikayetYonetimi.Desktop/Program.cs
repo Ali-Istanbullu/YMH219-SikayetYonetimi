@@ -14,7 +14,7 @@ namespace SikayetYonetimi.Desktop;
 // ================================================================================
 //  SIKAYET YONETIMI MASAUSTU BASLANGIC NOKTASI ve "KOMPOZISYON KOKU"
 //   1) Genel hata yakalayici ve log
-//   2) Gorunum: WXI temasi, Windows'un acik/koyu ayarini izler
+//   2) Gorunum: WXI temasi, Windows'un acik/koyu ayarini izler; DevExpress dugme metinleri Turkce
 //   3) Siniflar birbirine baglanir: DI container SADECE burada kurulur
 //   4) "Beni hatirla" varsa sifresiz giris, yoksa giris ekrani -> ana pencere. Cikis yapilirsa giris ekranina donulur.
 // ================================================================================
@@ -29,6 +29,7 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         WindowsFormsSettings.TrackWindowsAppMode = DevExpress.Utils.DefaultBoolean.True;
         UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        TurkceMetinler.Kur();
 
         using var gunlukcu = new SerilogGunlukcu(LogDosyasi());
         genelHataYakalayici.GunlukcuyuAta(gunlukcu);
