@@ -114,9 +114,11 @@ internal sealed class QuestPdfRaporUretici : IPdfRaporUretici
             });
             tablo.Header(b =>
             {
-                foreach (string ad in new[] { "Departman", "Toplam", "Açık", "Çözülen", "Ort. çözüm süresi" })
+                // Sayisal sutunlarin basliklari da degerler gibi saga yasli (yoksa deger yan sutunun altindaymis gibi durur).
+                b.Cell().Element(BaslikHucresi).Text("Departman");
+                foreach (string ad in new[] { "Toplam", "Açık", "Çözülen", "Ort. çözüm süresi" })
                 {
-                    b.Cell().Element(BaslikHucresi).Text(ad);
+                    b.Cell().Element(BaslikHucresi).AlignRight().Text(ad);
                 }
             });
             foreach (RaporDepartmanSatiri d in v.Departmanlar)
